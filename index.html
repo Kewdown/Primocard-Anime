@@ -781,7 +781,9 @@ function initFirebase(){
     fbDb = firebase.database();
     if(!firebase.auth){ setNet('โหลดระบบเข้าสู่ระบบ (Auth) ไม่ได้'); return; }
     // ใช้หน่วยความจำแทนที่เก็บถาวร เพราะเบราว์เซอร์ในแอป (เช่น Instagram/LINE) มักบล็อกการเก็บข้อมูลถาวร
-    firebase.auth().setPersistence(firebase.auth.Persistence.NONE)
+    // compat SDK รับค่าเป็นข้อความ 'none' ได้โดยตรง ถ้าตั้งไม่ได้ก็เข้าสู่ระบบต่อเลย
+    firebase.auth().setPersistence('none')
+      .catch(()=>{})
       .then(()=>firebase.auth().signInAnonymously())
       .then(c=>{ fbUser = c.user; setNet('ออนไลน์แล้ว'); startSocial(); })
       .catch(e=>{
