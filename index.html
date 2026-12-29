@@ -653,7 +653,7 @@ function updateChatList(){
   list.scrollTop = list.scrollHeight;
 }
 function renderSocial(){
-  if(!myUid()){ $('spane').innerHTML = '<div class="empty">ยังไม่ได้เชื่อมต่อออนไลน์</div>'; return; }
+  if(!myUid() && socialTab!=='chat'){ $('spane').innerHTML = '<div class="empty">ยังไม่ได้เชื่อมต่อออนไลน์ ดูสถานะที่หน้าเมนู</div>'; return; }
   document.querySelectorAll('[data-stab]').forEach(b=>b.classList.toggle('on', b.dataset.stab===socialTab));
   const pane = $('spane');
   if(socialTab==='chat'){
@@ -663,6 +663,10 @@ function renderSocial(){
       $('chatSend').onclick = sendChat;
       $('chatIn').onkeydown = e=>{ if(e.key==='Enter') sendChat(); };
     }
+    const online = !!myUid();
+    $('chatIn').disabled = !online;
+    $('chatSend').disabled = !online;
+    $('chatIn').placeholder = online ? 'พิมพ์ข้อความถึงทุกคน...' : 'ยังไม่ได้เชื่อมต่อออนไลน์';
     updateChatList();
     return;
   }
@@ -696,6 +700,7 @@ function bindSocial(){
 function sendChat(){
   const el = $('chatIn'); const t = (el.value||'').trim();
   if(!t) return;
+  if(!myUid()){ toast('ยังไม่ได้เชื่อมต่อออนไลน์'); return; }
   fbDb.ref('chat/world').push({uid: myUid(), name: myDisplayName(), text: t.slice(0,200), t: SV()});
   el.value = '';
 }
@@ -774,10 +779,18 @@ function initFirebase(){
   try{
     firebase.initializeApp(FB_CONFIG);
     fbDb = firebase.database();
+    if(!firebase.auth){ setNet('โหลดระบบเข้าสู่ระบบ (Auth) ไม่ได้'); return; }
     firebase.auth().signInAnonymously()
       .then(c=>{ fbUser = c.user; setNet('ออนไลน์แล้ว'); startSocial(); })
-      .catch(e=>setNet('เข้าสู่ระบบไม่สำเร็จ: ' + e.code));
-  }catch(e){ setNet('ตั้งค่า Firebase ไม่ถูกต้อง'); }
+      .catch(e=>{
+        console.error('Firebase auth error:', e);
+        const why = (e && (e.code || e.message)) || String(e) || 'ไม่ทราบสาเหตุ';
+        setNet('เข้าสู่ระบบไม่สำเร็จ: ' + why);
+      });
+  }catch(e){
+    console.error('Firebase init error:', e);
+    setNet('ตั้งค่า Firebase ไม่ถูกต้อง: ' + ((e && e.message) || String(e)));
+  }
 }
 
 // 12 การ์ด (ยังไม่มีความสามารถพิเศษ)
