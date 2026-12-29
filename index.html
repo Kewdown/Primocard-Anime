@@ -648,8 +648,9 @@ function initFirebase(){
     firebase.initializeApp(FB_CONFIG);
     fbDb = firebase.database();
     if(!firebase.auth){ setNet('โหลดระบบเข้าสู่ระบบ (Auth) ไม่ได้'); authMsg('โหลดระบบบัญชีไม่ได้ รีเฟรชหน้าแล้วลองใหม่'); return; }
-    firebase.auth().setPersistence('local').catch(()=>{});
+    firebase.auth().setPersistence('session').catch(()=>{});
     firebase.auth().onAuthStateChanged(user=>{
+      if(user && !sessionStorage.getItem('pc_ok')){ firebase.auth().signOut(); return; }
       if(user){
         fbUser = user;
         myName = user.displayName || (user.email || 'ผู้เล่น').split('@')[0];
@@ -1306,6 +1307,8 @@ const socialOpen = () => !$('social').classList.contains('hidden');
 
 function startSocial(){
   const me = myUid(); if(!me) return;
+  fbDb.ref('matchOf/'+me).remove();
+  fbDb.ref('queue/'+me).remove();
   const presRef = fbDb.ref('presence/'+me);
   fbDb.ref('.info/connected').on('value', snap=>{
     if(snap.val()!==true) return;
@@ -1402,6 +1405,7 @@ $('authLogin').addEventListener('click', ()=>{
   const em = $('authEmail').value.trim(), pw = $('authPass').value;
   if(!em || !pw){ authMsg('กรอกอีเมลและรหัสผ่าน'); return; }
   authMsg('กำลังเข้าสู่ระบบ...');
+  sessionStorage.setItem('pc_ok','1');
   firebase.auth().signInWithEmailAndPassword(em, pw).then(()=>rememberLogin(em,pw)).catch(e=>authMsg(errText(e)));
 });
 $('authReg').addEventListener('click', ()=>{
@@ -1409,6 +1413,7 @@ $('authReg').addEventListener('click', ()=>{
   if(!nm){ authMsg('ใส่ชื่อผู้เล่นก่อนสมัคร'); return; }
   if(!em || !pw){ authMsg('กรอกอีเมลและรหัสผ่าน'); return; }
   authMsg('กำลังสมัครสมาชิก...');
+  sessionStorage.setItem('pc_ok','1');
   firebase.auth().createUserWithEmailAndPassword(em, pw)
     .then(c=>c.user.updateProfile({displayName: nm}).then(()=>{
       myName = nm; setNet('ออนไลน์: ' + nm); rememberLogin(em,pw);
@@ -1546,7 +1551,7 @@ function onlineJoin(id){
   fbDb.ref('queue').off();
   fbDb.ref('matches/'+id).once('value').then(s=>{
     const m = s.val();
-    if(!m){ joining = false; toast('ไม่พบแมตช์นี้'); return; }
+    if(!m){ joining = false; alert('ไม่พบแมตช์นี้'); return; }
     const host = m.p1.uid === me, opp = host ? m.p2 : m.p1;
     OM = {id, host, drafts:[], hand0:[], submitted:false, guestPlays:null, resolving:false, seen:0, forfeited:false};
     curOpp = opp.name;
@@ -1555,14 +1560,16 @@ function onlineJoin(id){
     if(host) hostStart(m); else S = emptyState();
     listenMatch();
     show('game'); render();
-  }).catch(e=>{ joining = false; toast('เข้าแมตช์ไม่ได้: '+(e.code||e.message)); });
+  }).catch(e=>{ OM = null; joining = false; alert('เข้าแมตช์ไม่ได้: '+(e.code||e.message)); show('menu'); });
 }
 
 // โฮสต์ (p1) สร้างสถานะจริงทั้งหมด
 function hostStart(m){
   const mk = deck => shuffle(deck.map(ci=>mkCard(CARDS[ci])));
   S = emptyState();
-  S.pDeck = mk(m.p1.deck); S.bDeck = mk(m.p2.deck);
+  const p1d = (m.p1.deck && m.p1.deck.length) ? m.p1.deck : decks[selDeck].cards;
+  const p2d = (m.p2.deck && m.p2.deck.length) ? m.p2.deck : [];
+  S.pDeck = mk(p1d); S.bDeck = mk(p2d);
   S.locs = pickLocs();
   for(let i=0;i<3;i++){ draw('p'); draw('b'); }
   revealLoc(0);
