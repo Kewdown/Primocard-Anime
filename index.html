@@ -408,6 +408,9 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 .chatlist{flex:1 1 0;min-height:0}
 .chatin{flex:0 0 auto;display:flex;gap:6px;align-items:center}
 .chatin input{height:42px}
+.nbadge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e5202a;color:#fff;font-size:12px;font-weight:800;display:none;align-items:center;justify-content:center;border:2px solid #fff;z-index:3;box-shadow:0 0 6px #0008;pointer-events:none}
+.nbadge.on{display:flex}
+.set-uid{background:#0b2238;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;word-break:break-all;color:#cfe;margin-bottom:6px}
 .auth-in{width:100%;padding:10px;margin:4px 0;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
 </style>
 </head>
@@ -418,7 +421,7 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
   <section id="menu" class="screen">
     <div class="uitop">
       <div class="uitop-art"></div>
-      <button class="ut-abs" style="left:1.62%;top:5.00%;width:8.38%;height:25.83%" data-toast="ตั้งค่ายังไม่เปิดใช้งาน" aria-label="ตั้งค่า"></button>
+      <button class="ut-abs" id="gearBtn" style="left:1.62%;top:5.00%;width:8.38%;height:25.83%" aria-label="ตั้งค่า"></button>
       <div class="ut-val gold" style="left:20.27%;top:11.67%;width:18.92%;height:25.00%"><b id="goldVal">500</b></div>
       <div class="ut-val dia" style="left:60.81%;top:11.67%;width:16.89%;height:25.00%"><b id="diaVal">0</b></div>
       <button class="ut-abs" style="left:86.49%;top:6.67%;width:9.73%;height:20.00%" data-toast="กล่องจดหมายยังไม่เปิดใช้งาน" aria-label="กล่องจดหมาย"></button>
@@ -449,7 +452,7 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
       <button style="left:18.64%;top:43.92%;width:15.82%;height:45.95%" data-go="deck" aria-label="สำรับ"></button>
       <button style="left:34.35%;top:22.97%;width:31.47%;height:77.03%" data-go="menu" aria-label="หน้าหลัก"></button>
       <button style="left:65.54%;top:44.59%;width:16.10%;height:45.27%" data-go="shop" aria-label="ร้านค้า"></button>
-      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"></button>
+      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"><span class="nbadge sb"></span></button>
     </nav>
   </section>
 
@@ -467,7 +470,7 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
       <button style="left:18.64%;top:43.92%;width:15.82%;height:45.95%" data-go="deck" aria-label="สำรับ"></button>
       <button style="left:34.35%;top:22.97%;width:31.47%;height:77.03%" data-go="menu" aria-label="หน้าหลัก"></button>
       <button style="left:65.54%;top:44.59%;width:16.10%;height:45.27%" data-go="shop" aria-label="ร้านค้า"></button>
-      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"></button>
+      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"><span class="nbadge sb"></span></button>
     </nav>
   </section>
 
@@ -484,7 +487,7 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
       <button style="left:18.64%;top:43.92%;width:15.82%;height:45.95%" data-go="deck" aria-label="สำรับ"></button>
       <button style="left:34.35%;top:22.97%;width:31.47%;height:77.03%" data-go="menu" aria-label="หน้าหลัก"></button>
       <button style="left:65.54%;top:44.59%;width:16.10%;height:45.27%" data-go="shop" aria-label="ร้านค้า"></button>
-      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"></button>
+      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"><span class="nbadge sb"></span></button>
     </nav>
   </section>
 
@@ -525,7 +528,7 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
       <button style="left:18.64%;top:43.92%;width:15.82%;height:45.95%" data-go="deck" aria-label="สำรับ"></button>
       <button style="left:34.35%;top:22.97%;width:31.47%;height:77.03%" data-go="menu" aria-label="หน้าหลัก"></button>
       <button style="left:65.54%;top:44.59%;width:16.10%;height:45.27%" data-go="shop" aria-label="ร้านค้า"></button>
-      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"></button>
+      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"><span class="nbadge sb"></span></button>
     </nav>
   </section>
 
@@ -567,7 +570,7 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
       <button style="left:18.64%;top:43.92%;width:15.82%;height:45.95%" data-go="deck" aria-label="สำรับ"></button>
       <button style="left:34.35%;top:22.97%;width:31.47%;height:77.03%" data-go="menu" aria-label="หน้าหลัก"></button>
       <button style="left:65.54%;top:44.59%;width:16.10%;height:45.27%" data-go="shop" aria-label="ร้านค้า"></button>
-      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"></button>
+      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"><span class="nbadge sb"></span></button>
     </nav>
   </section>
 
@@ -624,6 +627,24 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
     <p class="muted" style="margin-top:-8px">ชื่อนี้จะแสดงให้ผู้เล่นคนอื่นเห็น</p>
     <input id="nameInput" class="auth-in" placeholder="ชื่อผู้เล่น" maxlength="16">
     <div class="btns"><button class="btn a" id="nameSave">บันทึกชื่อ</button></div>
+  </div></div>
+  <div class="overlay hidden" id="setOv" style="z-index:105"><div class="result" style="text-align:left">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <h2 style="margin:0;font-size:22px">การตั้งค่า</h2>
+      <button id="setClose" class="btn b" style="width:44px;padding:6px 0">✕</button>
+    </div>
+    <div class="muted" style="margin-bottom:4px">UID:</div>
+    <div class="set-uid" id="setUid"></div>
+    <p class="muted" style="margin:8px 0 14px;font-size:12px">ใช้สำหรับส่งให้ Addmin เติมเงินเข้าระบบเกม</p>
+    <div class="btns"><button class="btn b" id="logoutBtn">ออกจากระบบ</button></div>
+    <div class="btns hidden" id="adminWrap" style="margin-top:10px"><button class="btn a" id="adminBtn">Addmin System</button></div>
+  </div></div>
+  <div class="overlay hidden" id="adminOv" style="z-index:106"><div class="result">
+    <h2>Addmin System</h2>
+    <p class="muted" style="margin-top:-8px">เติมเหรียญให้ผู้เล่นหลังได้รับการโอนเงิน</p>
+    <input id="admUid" class="auth-in" placeholder="UID ของผู้เล่น">
+    <input id="admAmt" class="auth-in" type="number" min="1" placeholder="จำนวนเหรียญที่เติม">
+    <div class="btns"><button class="btn a" id="admGo">เติมเหรียญ</button><button class="btn b" id="admClose">ปิด</button></div>
   </div></div>
   <div class="toast" id="toast"></div>
 </div>
@@ -904,8 +925,8 @@ let cubes = 10;
 const RANK_STEP = 6, MAX_RANK = 100, MAX_CUBES = (MAX_RANK-1)*RANK_STEP; // 594 = แรงค์ 100
 const rankNow = () => Math.min(MAX_RANK, Math.floor(cubes/RANK_STEP)+1);
 const rankText = () => `แรงค์ ${rankNow()} · ${cubes>=MAX_CUBES ? 'สูงสุด' : (cubes%RANK_STEP)+'/'+RANK_STEP+' Cube'}`;
-const gainCubes = n => { cubes = Math.min(MAX_CUBES, cubes+n); };
-const loseCubes = n => { const x = Math.min(n, cubes); cubes -= x; return x; };
+const gainCubes = n => { const b = cubes; cubes = Math.min(MAX_CUBES, cubes+n); walletDelta(cubes-b); };
+const loseCubes = n => { const x = Math.min(n, cubes); cubes -= x; walletDelta(-x); return x; };
 const retreatCost = () => Math.min(Math.max(1, Math.ceil(S.stake/2)), cubes);
 // ระยะยาว (Cha hae in): การ์ดของอีกฝ่ายที่ลงในพื้นที่เดียวกันและมีพลังน้อยกว่า จะถูกย้ายไปพื้นที่อื่น
 // ระยะยาว (Woo jin chul): ความสามารถของการ์ดฝ่ายตรงข้ามที่มี Cost 1-3 ไม่แสดงผล
@@ -1314,6 +1335,7 @@ function startSocial(){
   const me = myUid(); if(!me) return;
   fbDb.ref('matchOf/'+me).remove();
   fbDb.ref('queue/'+me).remove();
+  watchWallet();
   const presRef = fbDb.ref('presence/'+me);
   fbDb.ref('.info/connected').on('value', snap=>{
     if(snap.val()!==true) return;
@@ -1327,7 +1349,7 @@ function startSocial(){
   }, err=>{ console.error('chat read error', err); toast('อ่านแชทไม่ได้: ' + (err.code || err.message)); });
   fbDb.ref('friends/'+me).on('value', s=>{ friendsMap = s.val() || {}; refreshBadge(); if(socialOpen()) renderSocial(); });
   fbDb.ref('friendReq/'+me).on('value', s=>{ reqMap = s.val() || {}; refreshBadge(); if(socialOpen()) renderSocial(); });
-  fbDb.ref('challenge/'+me).on('value', s=>{ chMap = s.val() || {}; showChallenge(); });
+  fbDb.ref('challenge/'+me).on('value', s=>{ chMap = s.val() || {}; showChallenge(); refreshBadge(); });
   fbDb.ref('challengeReply/'+me).on('value', s=>{
     Object.entries(s.val() || {}).forEach(([from, r])=>handleReply(from, r));
   });
@@ -1354,7 +1376,11 @@ function errText(e){
   };
   return map[c] || ('เกิดข้อผิดพลาด: ' + ((e && e.message) || c || String(e)));
 }
-function refreshBadge(){ const n = Object.keys(reqMap).length; if($('reqCount')) $('reqCount').textContent = n ? n : ''; }
+function refreshBadge(){
+  const r = Object.keys(reqMap).length, n = r + Object.keys(chMap).length;
+  if($('reqCount')) $('reqCount').textContent = r ? r : '';
+  document.querySelectorAll('.sb').forEach(el=>{ el.textContent = n; el.classList.toggle('on', n>0); });
+}
 
 function updateChatList(){
   const list = $('chatList'); if(!list) return;
@@ -1697,6 +1723,42 @@ function rememberLogin(em, pw){
     if(s){ $('authEmail').value = s.em || ''; $('authPass').value = s.pw || ''; }
   }catch(e){}
 })();
+
+/* ---------- กระเป๋าเหรียญ (เก็บในฐานข้อมูล) + การตั้งค่า + Addmin ---------- */
+const ADMIN_EMAIL = 'qrikung@gmail.com';
+const isAdmin = () => !!(fbUser && fbUser.email === ADMIN_EMAIL);
+function walletDelta(d){
+  const me = myUid(); if(!me || !d || !fbDb) return;
+  fbDb.ref('wallets/'+me+'/cubes').transaction(v=>Math.max(0,(v===null?10:v)+d));
+}
+function watchWallet(){
+  const me = myUid(); if(!me) return;
+  fbDb.ref('wallets/'+me+'/cubes').on('value', s=>{
+    const v = s.val();
+    if(v===null){ fbDb.ref('wallets/'+me+'/cubes').set(10); return; }
+    cubes = v; $('lvlLine').textContent = rankText();
+  });
+}
+$('gearBtn').addEventListener('click', ()=>{
+  if(!fbUser){ openAuth(); return; }
+  $('setUid').textContent = fbUser.uid;
+  $('adminWrap').classList.toggle('hidden', !isAdmin());
+  $('setOv').classList.remove('hidden');
+});
+$('setClose').addEventListener('click', ()=>$('setOv').classList.add('hidden'));
+$('logoutBtn').addEventListener('click', ()=>{
+  firebase.auth().signOut().then(()=>{ sessionStorage.removeItem('pc_ok'); location.reload(); });
+});
+$('adminBtn').addEventListener('click', ()=>{ if(isAdmin()) $('adminOv').classList.remove('hidden'); });
+$('admClose').addEventListener('click', ()=>$('adminOv').classList.add('hidden'));
+$('admGo').addEventListener('click', ()=>{
+  const uid = $('admUid').value.trim(), amt = parseInt($('admAmt').value, 10);
+  if(!isAdmin()){ alert('ไม่มีสิทธิ์'); return; }
+  if(!uid || !(amt > 0)){ alert('กรอก UID และจำนวนเหรียญให้ถูกต้อง'); return; }
+  fbDb.ref('wallets/'+uid+'/cubes').transaction(v=>(v===null?10:v)+amt)
+    .then(r=>{ if(r.committed){ alert('เติมแล้ว ยอดใหม่ '+r.snapshot.val()); $('admAmt').value = ''; } })
+    .catch(e=>alert('เติมไม่สำเร็จ: '+(e.code||e.message)));
+});
 </script>
 </body>
 </html>
