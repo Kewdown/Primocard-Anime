@@ -1476,7 +1476,8 @@ function respond(from, name, accept){
 }
 function handleReply(from, r){
   fbDb.ref(`challengeReply/${myUid()}/${from}`).remove();
-  if(r.status==='accepted' && r.matchId){ toast('คู่แข่งตอบรับคำท้าแล้ว'); onlineJoin(r.matchId); }
+  if(r.status==='accepted' && r.matchId){ onlineJoin(r.matchId); }
+  else if(r.status==='accepted'){ toast('คู่แข่งตอบรับแล้ว กำลังหาแมตช์...'); }
   else toast(r.status==='accepted' ? 'คู่แข่งตอบรับคำท้าแล้ว' : 'คำท้าถูกปฏิเสธ');
 }
 function showMatchNotice(name, reason){
@@ -1534,11 +1535,13 @@ function leaveOnline(){
 }
 
 // เข้าแมตช์: ทั้งสองฝั่งได้ matchOf เดียวกัน
-let joining = false;
+let joining = false, joinAt = 0;
 function onlineJoin(id){
   const me = myUid();
-  if(!me || OM || joining) return;
-  joining = true; clearTimeout(botTimer); clearTimeout(botStartT);
+  if(!me || OM) return;
+  if(joining && Date.now() - joinAt < 6000) return;
+  joining = true; joinAt = Date.now(); clearTimeout(botTimer); clearTimeout(botStartT);
+  toast('กำลังเข้าแมตช์...');
   fbDb.ref('matchOf/'+me).remove();
   fbDb.ref('queue').off();
   fbDb.ref('matches/'+id).once('value').then(s=>{
