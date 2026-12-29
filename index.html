@@ -610,8 +610,9 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
     <p class="muted">การแข่งออนไลน์แบบเรียลไทม์จะเปิดในขั้นถัดไป</p>
     <div class="btns"><button class="btn b" id="mNoticeOk">ปิด</button></div>
   </div></div>
-  <div class="overlay hidden" id="authOv"><div class="result">
-    <h2>เข้าสู่ระบบ / สมัครสมาชิก</h2>
+  <div class="overlay" id="authOv" style="z-index:100"><div class="result">
+    <h2>ต้องเข้าสู่ระบบก่อนเล่น</h2>
+    <p class="muted" style="margin-top:-8px">สมัครครั้งแรกได้เลย ไม่มีค่าใช้จ่าย</p>
     <input id="authName" class="auth-in" placeholder="ชื่อผู้เล่น (ใช้ตอนสมัคร)" maxlength="16">
     <input id="authEmail" class="auth-in" type="email" placeholder="อีเมล" autocomplete="email">
     <input id="authPass" class="auth-in" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)" autocomplete="current-password">
@@ -641,11 +642,11 @@ const FB_CONFIG = {
 let fbUser = null, fbDb = null, socialStarted = false;
 function setNet(t){ const el = document.getElementById('netLbl'); if(el) el.textContent = t; }
 function initFirebase(){
-  if(typeof firebase === 'undefined'){ setNet('ออฟไลน์ (โหลด Firebase ไม่ได้)'); return; }
+  if(typeof firebase === 'undefined'){ setNet('ออฟไลน์ (โหลด Firebase ไม่ได้)'); authMsg('โหลดระบบบัญชีไม่ได้ ตรวจอินเทอร์เน็ตแล้วรีเฟรชหน้า'); return; }
   try{
     firebase.initializeApp(FB_CONFIG);
     fbDb = firebase.database();
-    if(!firebase.auth){ setNet('โหลดระบบเข้าสู่ระบบ (Auth) ไม่ได้'); return; }
+    if(!firebase.auth){ setNet('โหลดระบบเข้าสู่ระบบ (Auth) ไม่ได้'); authMsg('โหลดระบบบัญชีไม่ได้ รีเฟรชหน้าแล้วลองใหม่'); return; }
     firebase.auth().setPersistence('local').catch(()=>{});
     firebase.auth().onAuthStateChanged(user=>{
       if(user){
@@ -663,6 +664,7 @@ function initFirebase(){
   }catch(e){
     console.error('Firebase init error:', e);
     setNet('ตั้งค่า Firebase ไม่ถูกต้อง: ' + ((e && e.message) || String(e)));
+    authMsg('ระบบบัญชียังใช้ไม่ได้ ติดต่อผู้พัฒนา');
   }
 }
 
