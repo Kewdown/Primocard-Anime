@@ -613,12 +613,17 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
   <div class="overlay" id="authOv" style="z-index:100"><div class="result">
     <h2>ต้องเข้าสู่ระบบก่อนเล่น</h2>
     <p class="muted" style="margin-top:-8px">สมัครครั้งแรกได้เลย ไม่มีค่าใช้จ่าย</p>
-    <input id="authName" class="auth-in" placeholder="ชื่อผู้เล่น (ใช้ตอนสมัคร)" maxlength="16">
     <input id="authEmail" class="auth-in" type="email" placeholder="อีเมล" autocomplete="email">
     <input id="authPass" class="auth-in" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)" autocomplete="current-password">
     <label class="muted" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" id="authRemember" checked> จดจำอีเมลและรหัสผ่านในเครื่องนี้</label>
     <p id="authMsg" class="muted" style="min-height:18px"></p>
     <div class="btns"><button class="btn a" id="authLogin">เข้าสู่ระบบ</button><button class="btn b" id="authReg">สมัครสมาชิก</button></div>
+  </div></div>
+  <div class="overlay hidden" id="nameOv" style="z-index:110"><div class="result">
+    <h2>ตั้งชื่อผู้เล่น</h2>
+    <p class="muted" style="margin-top:-8px">ชื่อนี้จะแสดงให้ผู้เล่นคนอื่นเห็น</p>
+    <input id="nameInput" class="auth-in" placeholder="ชื่อผู้เล่น" maxlength="16">
+    <div class="btns"><button class="btn a" id="nameSave">บันทึกชื่อ</button></div>
   </div></div>
   <div class="toast" id="toast"></div>
 </div>
@@ -1409,17 +1414,23 @@ $('authLogin').addEventListener('click', ()=>{
   firebase.auth().signInWithEmailAndPassword(em, pw).then(()=>rememberLogin(em,pw)).catch(e=>authMsg(errText(e)));
 });
 $('authReg').addEventListener('click', ()=>{
-  const nm = $('authName').value.trim(), em = $('authEmail').value.trim(), pw = $('authPass').value;
-  if(!nm){ authMsg('ใส่ชื่อผู้เล่นก่อนสมัคร'); return; }
+  const em = $('authEmail').value.trim(), pw = $('authPass').value;
   if(!em || !pw){ authMsg('กรอกอีเมลและรหัสผ่าน'); return; }
   authMsg('กำลังสมัครสมาชิก...');
   sessionStorage.setItem('pc_ok','1');
   firebase.auth().createUserWithEmailAndPassword(em, pw)
-    .then(c=>c.user.updateProfile({displayName: nm}).then(()=>{
-      myName = nm; setNet('ออนไลน์: ' + nm); rememberLogin(em,pw);
-      if(fbDb && c.user) fbDb.ref('presence/' + c.user.uid + '/name').set(nm);
-    }))
+    .then(()=>{ rememberLogin(em,pw); $('nameInput').value = em.split('@')[0]; $('nameOv').classList.remove('hidden'); })
     .catch(e=>authMsg(errText(e)));
+});
+$('nameSave').addEventListener('click', ()=>{
+  const nm = $('nameInput').value.trim().slice(0,16);
+  if(!nm){ toast('ใส่ชื่อผู้เล่นก่อน'); return; }
+  const u = firebase.auth().currentUser; if(!u) return;
+  u.updateProfile({displayName: nm}).then(()=>{
+    myName = nm; setNet('ออนไลน์: ' + nm);
+    fbDb.ref('presence/'+u.uid+'/name').set(nm);
+    $('nameOv').classList.add('hidden');
+  }).catch(e=>toast('ตั้งชื่อไม่ได้: '+(e.code||e.message)));
 });
 // แตะสถานะบนหน้าเมนูเพื่อเข้าสู่ระบบ หรือออกจากระบบ
 $('netLbl').addEventListener('click', ()=>{
@@ -1604,7 +1615,8 @@ function publishSnap(){
   const view = {turn:S.turn, done:S.done, stake:S.stake, evts:S.evts, locs:S.locs,
     lanes:S.lanes.map(l=>({p:l.b.map(ser), b:l.p.map(ser)})),
     hand:S.bHand.map(ser), bonus:S.bonusB, spent:S.spentB};
-  fbDb.ref(`matches/${OM.id}/snap/${S.turn}`).set(JSON.stringify(view));
+  OM.seq = (OM.seq||0)+1;
+  fbDb.ref(`matches/${OM.id}/snap/${OM.seq}`).set(JSON.stringify(view));
 }
 function applySnap(raw){
   const v = JSON.parse(raw), mk = c=>mkCard(c);
