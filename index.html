@@ -332,7 +332,7 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 .ut-rank{display:flex;align-items:center;justify-content:center;color:#e6f2ff;font-size:clamp(10px,3vw,13px)}
 .ut-rank b{font-weight:800;text-shadow:0 1px 0 #000}
 
-.uitop-art{position:absolute;inset:0;background:url(img/ui-top.png) top center / 100% auto no-repeat;pointer-events:none;z-index:1}
+.uitop-art{position:absolute;inset:0;background:url(ui-top.png) top center / 100% auto no-repeat;pointer-events:none;z-index:1}
 .ut-avatar{z-index:0}
 .ut-abs,.ut-val,.ut-panel,.ut-rank{z-index:2}
 .ut-collplate{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e6f2ff;text-shadow:0 1px 0 #000}
@@ -374,14 +374,14 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 @media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
 
 /* Cost badge uses the supplied ring artwork; the number sits on top of it */
-.badge.c{background:url(img/cost-ring.png) center / contain no-repeat;border:0;color:#fff;text-shadow:0 2px 0 #022,0 0 6px #001}
-.hcard.cut .badge.c{background:url(img/cost-ring.png) center / contain no-repeat;border:0;filter:hue-rotate(-45deg) saturate(2.2) brightness(1.15);color:#fff}
+.badge.c{background:url(cost-ring.png) center / contain no-repeat;border:0;color:#fff;text-shadow:0 2px 0 #022,0 0 6px #001}
+.hcard.cut .badge.c{background:url(cost-ring.png) center / contain no-repeat;border:0;filter:hue-rotate(-45deg) saturate(2.2) brightness(1.15);color:#fff}
 
 /* Power badge uses the supplied ring artwork; the number sits on top of it */
-.badge.p{background:url(img/power-ring.png) center / contain no-repeat;border:0;color:#fff;text-shadow:0 2px 0 #310,0 0 6px #100}
+.badge.p{background:url(power-ring.png) center / contain no-repeat;border:0;color:#fff;text-shadow:0 2px 0 #310,0 0 6px #100}
 
 /* bottom menu: the supplied artwork is the bar; transparent buttons sit over each slot */
-.navimg{position:relative;flex:0 0 auto;width:100%;aspect-ratio:1770 / 740;background:url(img/nav.png) center / 100% 100% no-repeat;margin-top:auto}
+.navimg{position:relative;flex:0 0 auto;width:100%;aspect-ratio:1770 / 740;background:url(nav.png) center / 100% 100% no-repeat;margin-top:auto}
 .navimg button{position:absolute;background:transparent;border:0;border-radius:18px;padding:0;cursor:pointer}
 .navimg button:active{background:rgba(255,255,255,.12)}
 #menu .navimg{margin-top:auto}
@@ -782,20 +782,20 @@ function initFirebase(){
 
 // 12 การ์ด (ยังไม่มีความสามารถพิเศษ)
 const CARDS = [
-  {n:'Kim chul',c:1,p:1,ab:'kimChul',e:'<img class="art" src="img/kim-chul.png" alt="">'},
-  {n:'Yoo Jinho',c:1,p:2,ab:'yooReveal',e:'<img class="art" src="img/yoo-jinho.png" alt="">'},
-  {n:'Sung Jinwoo Rank E',c:2,p:2,ab:'sjRankE',e:'<img class="backart" src="img/system.png" alt=""><img class="art" src="img/rank-e.png" alt="">'},
-  {n:'Kang taeshik',c:2,p:3,ab:'kangMove',e:'<img class="art" src="img/kang-taeshik.png" alt="">'},
-  {n:'Woo jin chul',c:3,p:4,ab:'wooSilence',e:'<img class="art" src="img/woo-jin-chul.png" alt="">'},
-  {n:'Choi jong in',c:3,p:3,ab:'choiReveal',e:'<img class="art" src="img/choi-jong-in.png" alt="">'},
-  {n:'Naruto',c:3,p:4,e:'<img class="art" src="img/naruto.png" alt="">'},
-  {n:'Monkey D. Luffy',c:4,p:5,e:'<img class="art" src="img/luffy.png" alt="">'},
-  {n:'Cha hae in',c:4,p:6,ab:'chaHaeIn',e:'<img class="art" src="img/cha-hae-in.png" alt="">'},
-  {n:'Liu zhigang',c:5,p:7,ab:'liuLong',e:'<img class="art" src="img/liu-zhigang.png" alt="">'},
-  {n:'Go gunhee',c:6,p:9,ab:'goReveal',e:'<img class="art" src="img/go-gunhee.png" alt="">'},
-  {n:'Igris',c:6,p:10,ab:'igrisReveal',e:'<img class="art" src="img/igris.png" alt="">'}
+  {n:'Kim chul',c:1,p:1,ab:'kimChul',e:'<img class="art" src="kim-chul.png" alt="">'},
+  {n:'Yoo Jinho',c:1,p:2,ab:'yooReveal',e:'<img class="art" src="yoo-jinho.png" alt="">'},
+  {n:'Sung Jinwoo Rank E',c:2,p:2,ab:'sjRankE',e:'<img class="backart" src="system.png" alt=""><img class="art" src="rank-e.png" alt="">'},
+  {n:'Kang taeshik',c:2,p:3,ab:'kangMove',e:'<img class="art" src="kang-taeshik.png" alt="">'},
+  {n:'Woo jin chul',c:3,p:4,ab:'wooSilence',e:'<img class="art" src="woo-jin-chul.png" alt="">'},
+  {n:'Choi jong in',c:3,p:3,ab:'choiReveal',e:'<img class="art" src="choi-jong-in.png" alt="">'},
+  {n:'Naruto',c:3,p:4,e:'<img class="art" src="naruto.png" alt="">'},
+  {n:'Monkey D. Luffy',c:4,p:5,e:'<img class="art" src="luffy.png" alt="">'},
+  {n:'Cha hae in',c:4,p:6,ab:'chaHaeIn',e:'<img class="art" src="cha-hae-in.png" alt="">'},
+  {n:'Liu zhigang',c:5,p:7,ab:'liuLong',e:'<img class="art" src="liu-zhigang.png" alt="">'},
+  {n:'Go gunhee',c:6,p:9,ab:'goReveal',e:'<img class="art" src="go-gunhee.png" alt="">'},
+  {n:'Igris',c:6,p:10,ab:'igrisReveal',e:'<img class="art" src="igris.png" alt="">'}
 ];
-const SYS_CARD = {n:'Sung Jinwoo System', c:3, p:5, e:'<img class="art" src="img/system.png" alt="">'};
+const SYS_CARD = {n:'Sung Jinwoo System', c:3, p:5, e:'<img class="art" src="system.png" alt="">'};
 const DECK_SIZE = 12, DECK_MIN = 12, OWNED = new Set([0,1,2,3,4,5,6,7,8,9,10,11]), MAX_TURN = 6, LANE_CAP = 4, HAND_CAP = 6, MAX_DECKS = 6;
 let decks = [{name:'เด็คทดสอบ', cards:[0,1,2,3,4,5,6,7,8,9,10,11]}, {name:'สำรับใหม่', cards:[]}];
 let selDeck = 0, S = null, uid = 0;
