@@ -686,7 +686,7 @@ const CARDS = [
 const SYS_CARD = {n:'Sung Jinwoo System', c:3, p:5, e:'<img class="art" src="system.png" alt="">'};
 const DECK_SIZE = 12, DECK_MIN = 12, OWNED = new Set([0,1,2,3,4,5,6,7,8,9,10,11]), MAX_TURN = 6, LANE_CAP = 4, HAND_CAP = 6, MAX_DECKS = 6;
 let decks = [{name:'เด็คทดสอบ', cards:[0,1,2,3,4,5,6,7,8,9,10,11]}, {name:'สำรับใหม่', cards:[]}];
-let selDeck = 0, S = null, uid = 0;
+let selDeck = 0, S = null, uid = 0, OM = null; // OM = แมตช์ออนไลน์ปัจจุบัน (null = เล่นเดี่ยว)
 
 const $ = id => document.getElementById(id);
 const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
@@ -782,26 +782,18 @@ function startMatch(){
     newGame();
   }, 4500));
 }
-$('cancelMatch').addEventListener('click', ()=>{
-  matchT.forEach(clearTimeout); matchT = [];
-  show('menu');
-});
+$('cancelMatch').addEventListener('click', ()=>onlineCancel());
 
 /* ---------- game ---------- */
 let playDeck = null;
 const makeBotDeck = () => shuffle(Array.from({length:12}, () => mkCard(CARDS[Math.random()*CARDS.length|0])));
 
-$('playBtn').addEventListener('click', ()=>{
-  if(decks[selDeck].cards.length < DECK_MIN){
-    toast('สำรับต้องมี 12 ใบก่อนเล่น'); show('deck'); return;
-  }
-  startMatch();
-});
+$('playBtn').addEventListener('click', ()=>{ if(myUid()) onlineFind(); else openAuth(); });
 $('deckOpen').addEventListener('click',()=>show('deck'));
 
 const LANES = 3;
 function newGame(){
-  S = {turn:1, spent:0, sel:null, pDeck:[...playDeck], bDeck:makeBotDeck(),
+  S = {turn:1, spent:0, spentB:0, sel:null, pDeck:[...playDeck], bDeck:makeBotDeck(),
        stake:1, evts:[], turnActions:[], bonusP:0, bonusB:0, nextP:0, nextB:0, pend:[], pHand:[], bHand:[], lanes:Array.from({length:LANES},()=>({p:[],b:[]})), done:false};
   S.locs = pickLocs();
   for(let i=0;i<3;i++){ draw('p'); draw('b'); }
@@ -816,14 +808,15 @@ const energyLeft = () => S.turn + S.bonusP - S.spent;
 const lanePow = (lane, who) => lane[who].reduce((s,c)=>s+c.p,0);
 
 function place(i){
-  if(S.sel===null || S.done) return;
+  if(S.sel===null || S.done || (OM && OM.submitted)) return;
   if(S.locs[i].revealed && S.locs[i].t==='noplay'){ toast('พื้นที่นี้ห้ามลงการ์ด'); return; }
   const card = S.pHand[S.sel], lane = S.lanes[i];
   if(card.c > energyLeft()){ toast('พลังงานไม่พอ'); return; }
   if(lane.p.length>=LANE_CAP){ toast('เลนนี้เต็มแล้ว'); return; }
   const hIdx = S.sel;
   card.justPlayed = true; lane.p.push(card); S.pHand.splice(S.sel,1);
-  S.turnActions.push({type:'place', card, li:i, hIdx});
+  if(OM) OM.drafts.push({card, l:i});
+  else S.turnActions.push({type:'place', card, li:i, hIdx});
   S.spent += card.c; S.sel = null; render();
 }
 function botTurn(){
@@ -841,8 +834,12 @@ function botTurn(){
   }
 }
 function endTurn(){
+  if(OM) return onlineEndTurn();
   if(S.done) return;
-  S.turnActions = []; S.sel = null; botSnap(); botTurn(); chaHaeInCheck(); revealAbilities();
+  S.turnActions = []; S.sel = null; botSnap(); botTurn(); resolveTurn();
+}
+function resolveTurn(){
+  chaHaeInCheck(); revealAbilities();
   if(S.turn===3) S.locs.forEach((L,i)=>{ if(L.t==='destroy'){
     const kill = (arr, side, li) => arr.flatMap(c=>{
       if(c.ab==='sjRankE' && !silenced(c, side, li)){ S.evts.push(`${c.n} ถูกทำลาย → แทนที่ด้วย ${SYS_CARD.n}`); return [mkCard(SYS_CARD)]; }
@@ -851,8 +848,9 @@ function endTurn(){
     S.lanes[i].p = kill(S.lanes[i].p, 'p', i); S.lanes[i].b = kill(S.lanes[i].b, 'b', i);
     toast(`ทำลายการ์ดใน${L.n}`);
   } });
-  if(S.turn >= MAX_TURN){ finish(); return; }
-  S.turn++; S.spent = 0; S.bonusP = S.nextP; S.bonusB = S.nextB; S.nextP = 0; S.nextB = 0; draw('p'); draw('b'); S.pHand.concat(S.bHand).forEach(c=>c.cut=false); S.evts=[...S.pend]; S.pend=[]; if(S.turn<=3) revealLoc(S.turn-1); render();
+  if(S.turn >= MAX_TURN){ finish(); if(OM) publishSnap(); return; }
+  S.turn++; S.spent = 0; S.spentB = 0; S.bonusP = S.nextP; S.bonusB = S.nextB; S.nextP = 0; S.nextB = 0; draw('p'); draw('b'); S.pHand.concat(S.bHand).forEach(c=>c.cut=false); S.evts=[...S.pend]; S.pend=[]; if(S.turn<=3) revealLoc(S.turn-1); render();
+  if(OM) publishSnap();
 }
 const LOC_POOL = [
   {n:'ป่าเงา', t:'power', d:'เมื่อเปิดเผย: การ์ดสุ่ม 1 ใบบนกระดาน +2 พลัง'},
@@ -1059,9 +1057,9 @@ function render(){
   }).join('');
   bindHand();
   bindBoard();
-  $('hint').textContent = S.done ? '' : 'ลากการ์ดจากมือไปวางที่ช่องด้านล่างของเรา';
+  $('hint').textContent = S.done ? '' : (OM && OM.submitted ? 'ส่งผลเทิร์นแล้ว รอฝ่ายตรงข้าม...' : 'ลากการ์ดจากมือไปวางที่ช่องด้านล่างของเรา');
   $('endBtn').innerHTML = `จบเทิร์น<small>${S.turn}/${MAX_TURN}</small>`;
-  $('endBtn').disabled = S.done;
+  $('endBtn').disabled = S.done || !!(OM && OM.submitted);
   $('surrBtn').disabled = S.done;
   $('evt').innerHTML = S.evts.map(t=>`<div>${t}</div>`).join('');
   $('surrBtn').innerHTML = `ยอมแพ้<small>เสีย ${retreatCost()} Cube</small>`;
@@ -1227,6 +1225,7 @@ function undoLast(){
 }
 // เคลื่อนที่ (Kang taeshik): ลากการ์ดบนกระดานของเราไปวางในพื้นที่อื่นได้ 1 ครั้งต่อเกม
 function bindBoard(){
+  if(OM) return;
   S.lanes.forEach((l,li)=>{
     l.p.forEach(c=>{
       if(c.ab!=='kangMove' || c.moveUsed || silenced(c,'p',li)) return;
@@ -1266,16 +1265,24 @@ function bindHand(){
 }
 $('undoBtn').addEventListener('click', undoLast);
 $('snapBtn').addEventListener('click', ()=>{
-  if(S.done) return;
+  if(S.done || OM) return;
   if(cubes < S.stake*2){ toast('Cube ไม่พอ SNAP'); return; }
   S.stake *= 2;
   toast(`SNAP! เดิมพันเป็น ${S.stake} Cube`);
   render();
 });
 $('endBtn').addEventListener('click', endTurn);
-$('surrBtn').addEventListener('click', ()=>finish(true));
-$('againBtn').addEventListener('click', ()=>{ $('resultOv').classList.add('hidden'); playDeck = shuffle(decks[selDeck].cards.map(ci=>mkCard(CARDS[ci]))); newGame(); });
-$('backBtn').addEventListener('click', ()=>{ $('resultOv').classList.add('hidden'); show('menu'); });
+$('surrBtn').addEventListener('click', ()=>{
+  if(S.done) return;
+  if(OM) fbDb.ref(`matches/${OM.id}/forfeit`).set(OM.host?'host':'guest');
+  finish(true);
+});
+$('againBtn').addEventListener('click', ()=>{
+  $('resultOv').classList.add('hidden');
+  if(OM){ leaveOnline(); show('menu'); return; }
+  playDeck = shuffle(decks[selDeck].cards.map(ci=>mkCard(CARDS[ci]))); newGame();
+});
+$('backBtn').addEventListener('click', ()=>{ $('resultOv').classList.add('hidden'); leaveOnline(); show('menu'); });
 pickMenuCards();
 initFirebase();
 // รูปโปรไฟล์: เลือกรูปจากเครื่องของผู้เล่น (แสดงในหน้าเว็บนี้เท่านั้น ไม่ได้บันทึกไว้)
@@ -1319,6 +1326,7 @@ function startSocial(){
   $('chAccept').addEventListener('click', ()=>respond(...shownChallenge(), true));
   $('chDecline').addEventListener('click', ()=>respond(...shownChallenge(), false));
   $('mNoticeOk').addEventListener('click', ()=>$('mNotice').classList.add('hidden'));
+  fbDb.ref('matchOf/'+me).on('value', s=>{ if(s.val() && !OM) onlineJoin(s.val()); });
 }
 function openAuth(){ $('authOv').classList.remove('hidden'); }
 function authMsg(t){ $('authMsg').textContent = t; }
@@ -1432,7 +1440,8 @@ function acceptFriend(id, name){
 }
 function challenge(id, name){
   if(id===myUid()) return;
-  fbDb.ref(`challenge/${id}/${myUid()}`).set({name: myDisplayName(), t: SV()});
+  if(decks[selDeck].cards.length < DECK_MIN){ toast('สำรับต้องมี 12 ใบก่อนท้าสู้'); return; }
+  fbDb.ref(`challenge/${id}/${myUid()}`).set({name: myDisplayName(), deck: decks[selDeck].cards, t: SV()});
   toast(`ส่งคำท้าถึง ${name} แล้ว รอการตอบรับ`);
 }
 function shownChallenge(){ return [shownCh, chMap[shownCh] ? chMap[shownCh].name : '']; }
@@ -1447,30 +1456,182 @@ function showChallenge(){
 }
 function respond(from, name, accept){
   const me = myUid();
+  if(accept && decks[selDeck].cards.length < DECK_MIN){ toast('สำรับต้องมี 12 ใบก่อนรับคำท้า'); accept = false; }
   if(accept){
+    const ch = chMap[from] || {};
     const mref = fbDb.ref('matches').push();
-    mref.set({p1:{uid:from, name}, p2:{uid:me, name:myDisplayName()}, status:'created', t: SV()});
-    fbDb.ref(`challengeReply/${from}/${me}`).set({status:'accepted', matchId: mref.key, by: myDisplayName()});
+    fbDb.ref().update({
+      ['matches/'+mref.key]: {p1:{uid:from, name, deck:ch.deck||[]}, p2:{uid:me, name:myDisplayName(), deck:decks[selDeck].cards}, t:SV()},
+      ['matchOf/'+me]: mref.key, ['matchOf/'+from]: mref.key
+    });
+    fbDb.ref(`challengeReply/${from}/${me}`).set({status:'accepted'});
   } else {
     fbDb.ref(`challengeReply/${from}/${me}`).set({status:'declined'});
   }
   fbDb.ref(`challenge/${me}/${from}`).remove();
   $('chOv').classList.add('hidden'); shownCh = null;
-  if(accept) showMatchNotice(name, 'คุณตอบรับคำท้าแล้ว');
 }
 function handleReply(from, r){
   fbDb.ref(`challengeReply/${myUid()}/${from}`).remove();
-  if(r.status==='accepted'){
-    const name = (friendsMap[from] && friendsMap[from].name) || r.by || 'ฝ่ายตรงข้าม';
-    showMatchNotice(name, 'คู่แข่งตอบรับคำท้าแล้ว');
-  } else {
-    toast('คำท้าถูกปฏิเสธ');
-  }
+  toast(r.status==='accepted' ? 'คู่แข่งตอบรับคำท้าแล้ว' : 'คำท้าถูกปฏิเสธ');
 }
 function showMatchNotice(name, reason){
   $('mNoticeText').innerHTML = `${reason}<br>กำลังเข้าแข่งกับ <b>${esc(name)}</b>`;
   $('mNotice').classList.remove('hidden');
 }
+/* ===== แมตช์ออนไลน์แบบเรียลไทม์ (เทิร์นพร้อมกัน เปิดผลเมื่อทั้งสองฝ่ายจบเทิร์น) ===== */
+// host = p1 เก็บสถานะจริง, guest ส่งเฉพาะการ์ดที่ลงในเทิร์นนั้น
+function emptyState(){
+  return {turn:1, spent:0, spentB:0, bonusP:0, bonusB:0, nextP:0, nextB:0, pHand:[], bHand:[],
+    lanes:Array.from({length:LANES},()=>({p:[],b:[]})), stake:1, evts:[], pend:[], done:false,
+    turnActions:[], sel:null, locs:[0,1,2].map(()=>({n:'???',t:'',d:'',revealed:false}))};
+}
+
+// จับคู่: ลงคิว ฝั่ง uid น้อยกว่าเป็นคนสร้างแมตช์
+function onlineFind(){
+  const me = myUid(); if(!me){ openAuth(); return; }
+  if(decks[selDeck].cards.length < DECK_MIN){ toast('สำรับต้องมี 12 ใบก่อนเล่น'); show('deck'); return; }
+  show('match');
+  $('mDeckName').textContent = decks[selDeck].name;
+  $('mStatus').textContent = 'กำลังจับคู่แมตช์...';
+  $('mFind').textContent = 'กำลังค้นหาฝ่ายตรงข้าม...'; $('mFind').classList.remove('hidden');
+  $('oppBox').classList.add('hidden');
+  const qRef = fbDb.ref('queue');
+  fbDb.ref('queue/'+me).set({name:myDisplayName(), deck:decks[selDeck].cards});
+  fbDb.ref('queue/'+me).onDisconnect().remove();
+  qRef.on('value', s=>{
+    const q = s.val()||{}, other = Object.keys(q).find(id=>id!==me);
+    if(!other || !q[me] || me > other) return;
+    qRef.off();
+    const mref = fbDb.ref('matches').push();
+    fbDb.ref().update({
+      ['matches/'+mref.key]: {p1:{uid:me,name:q[me].name,deck:q[me].deck}, p2:{uid:other,name:q[other].name,deck:q[other].deck}, t:SV()},
+      ['queue/'+me]: null, ['queue/'+other]: null,
+      ['matchOf/'+me]: mref.key, ['matchOf/'+other]: mref.key
+    });
+  });
+}
+function onlineCancel(){
+  const me = myUid();
+  if(me && !OM){ fbDb.ref('queue/'+me).remove(); fbDb.ref('queue').off(); }
+  show('menu');
+}
+function leaveOnline(){
+  if(OM){
+    const b = 'matches/'+OM.id;
+    ['/snap','/turns','/forfeit'].forEach(p=>fbDb.ref(b+p).off());
+    OM = null;
+  }
+  curOpp = 'ฝ่ายตรงข้าม';
+}
+
+// เข้าแมตช์: ทั้งสองฝั่งได้ matchOf เดียวกัน
+function onlineJoin(id){
+  const me = myUid();
+  fbDb.ref('matchOf/'+me).remove();
+  fbDb.ref('queue').off();
+  fbDb.ref('matches/'+id).once('value', s=>{
+    const m = s.val(); if(!m) return;
+    const host = m.p1.uid === me, opp = host ? m.p2 : m.p1;
+    OM = {id, host, drafts:[], hand0:[], submitted:false, guestPlays:null, resolving:false, seen:0, forfeited:false};
+    curOpp = opp.name;
+    $('oppName').textContent = opp.name; $('oppBox').classList.remove('hidden');
+    $('mFind').classList.add('hidden'); $('mStatus').textContent = 'พบฝ่ายตรงข้ามแล้ว';
+    if(host) hostStart(m); else S = emptyState();
+    listenMatch();
+    setTimeout(()=>{ show('game'); render(); }, 1500);
+  });
+}
+
+// โฮสต์ (p1) สร้างสถานะจริงทั้งหมด
+function hostStart(m){
+  const mk = deck => shuffle(deck.map(ci=>mkCard(CARDS[ci])));
+  S = emptyState();
+  S.pDeck = mk(m.p1.deck); S.bDeck = mk(m.p2.deck);
+  S.locs = pickLocs();
+  for(let i=0;i<3;i++){ draw('p'); draw('b'); }
+  revealLoc(0);
+  publishSnap();
+}
+
+function listenMatch(){
+  const base = 'matches/'+OM.id;
+  fbDb.ref(base+'/snap').on('value', s=>{
+    const all = s.val()||{}, keys = Object.keys(all).map(Number);
+    if(!keys.length || OM.host) return;
+    const k = Math.max(...keys);
+    if(k > OM.seen){ OM.seen = k; applySnap(all[k]); }
+  });
+  if(OM.host){
+    fbDb.ref(base+'/turns').on('value', s=>{
+      const t = (s.val()||{})[S.turn];
+      if(!t || !t.guest || OM.resolving) return;
+      OM.guestPlays = t.guest.plays || [];
+      tryResolve();
+    });
+  }
+  fbDb.ref(base+'/forfeit').on('value', s=>{
+    const by = s.val(); if(!by || !OM || OM.forfeited) return;
+    if(by !== (OM.host?'host':'guest')){ OM.forfeited = true; winByForfeit(); }
+  });
+}
+
+// มุมมองของผู้รับ: ฝั่งตัวเองเป็น p
+function publishSnap(){
+  const ser = c=>({n:c.n, c:c.c, p:c.p, ab:c.ab||null, e:c.e, aura:c.aura||0, moveUsed:!!c.moveUsed, cut:!!c.cut});
+  const view = {turn:S.turn, done:S.done, stake:S.stake, evts:S.evts, locs:S.locs,
+    lanes:S.lanes.map(l=>({p:l.b.map(ser), b:l.p.map(ser)})),
+    hand:S.bHand.map(ser), bonus:S.bonusB, spent:S.spentB};
+  fbDb.ref(`matches/${OM.id}/snap/${S.turn}`).set(JSON.stringify(view));
+}
+function applySnap(raw){
+  const v = JSON.parse(raw), mk = c=>mkCard(c);
+  S = emptyState();
+  S.turn = v.turn; S.stake = v.stake; S.evts = v.evts; S.locs = v.locs;
+  S.lanes = v.lanes.map(l=>({p:l.p.map(mk), b:l.b.map(mk)}));
+  S.pHand = v.hand.map(mk); S.bonusP = v.bonus; S.spent = v.spent;
+  OM.submitted = false; OM.drafts = []; OM.hand0 = S.pHand.map(c=>c.id);
+  render();
+  if(v.done){ S.done = false; finish(); }
+}
+
+// guest: จบเทิร์นแล้วส่งรายการลงการ์ด (ไม่ส่งมือทั้งหมด)
+function onlineEndTurn(){
+  if(S.done || OM.submitted) return;
+  OM.submitted = true; S.sel = null;
+  if(OM.host){ tryResolve(); }
+  else {
+    const plays = OM.drafts.map(d=>({h:OM.hand0.indexOf(d.card.id), l:d.l}));
+    fbDb.ref(`matches/${OM.id}/turns/${S.turn}/guest`).set({plays, t:SV()});
+  }
+  toast('ส่งผลเทิร์นแล้ว รอฝ่ายตรงข้าม...');
+  render();
+}
+
+// โฮสต์: เมื่อทั้งสองฝ่ายจบเทิร์น นำการ์ดของ guest มาใส่แล้วคำนวณผล
+function tryResolve(){
+  if(!OM || !OM.host || !OM.submitted || !OM.guestPlays || OM.resolving) return;
+  OM.resolving = true;
+  const picks = OM.guestPlays.map(({h,l})=>({card:S.bHand[h], l})).filter(x=>x.card && x.l>=0 && x.l<LANES);
+  picks.forEach(({card,l})=>{
+    const blocked = S.locs[l].revealed && S.locs[l].t==='noplay';
+    if(blocked || S.lanes[l].b.length >= LANE_CAP || card.c > S.turn + S.bonusB - S.spentB) return;
+    S.bHand.splice(S.bHand.indexOf(card), 1);
+    card.justPlayed = true; S.lanes[l].b.push(card); S.spentB += card.c;
+  });
+  OM.guestPlays = null; OM.submitted = false;
+  resolveTurn();
+  OM.resolving = false;
+}
+
+function winByForfeit(){
+  S.done = true; gainCubes(S.stake);
+  $('resTitle').textContent = 'ชนะ!';
+  $('resText').innerHTML = `คู่แข่งยอมแพ้<br>ได้ ${S.stake} Cube`;
+  render();
+  setTimeout(()=>$('resultOv').classList.remove('hidden'), 400);
+}
+
 </script>
 </body>
 </html>
