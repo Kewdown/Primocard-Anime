@@ -1306,7 +1306,7 @@ function startSocial(){
   fbDb.ref('chat/world').limitToLast(50).on('value', s=>{
     chatMsgs = Object.values(s.val() || {}).sort((a,b)=>(a.t||0)-(b.t||0));
     if(socialOpen() && socialTab==='chat') updateChatList();
-  });
+  }, err=>{ console.error('chat read error', err); toast('อ่านแชทไม่ได้: ' + (err.code || err.message)); });
   fbDb.ref('friends/'+me).on('value', s=>{ friendsMap = s.val() || {}; refreshBadge(); if(socialOpen()) renderSocial(); });
   fbDb.ref('friendReq/'+me).on('value', s=>{ reqMap = s.val() || {}; refreshBadge(); if(socialOpen()) renderSocial(); });
   fbDb.ref('challenge/'+me).on('value', s=>{ chMap = s.val() || {}; showChallenge(); });
