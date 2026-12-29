@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:search" content="เกมการ์ดต่อสู้แบบมือถือภาษาไทย มีเมนูหลัก หน้าคอลเลกชันการ์ดและสำรับ 12 ใบ และโหมดเล่นกับคอมพิวเตอร์ 3 เลน 6 เทิร์น">
+<title>Primocard Anime</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#0a1620;--bg2:#17324a;--ink:#f1f7fb;--muted:#9bb3c6;--gold:#f5b93a;--cyan:#4fd8ff;--pink:#ff4fb3;--orange:#ff8a1f;--green:#7dff6a;--panel:rgba(8,20,32,.85);--line:rgba(79,216,255,.3);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:"Sarabun",system-ui,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 50% 20%,var(--bg2),var(--bg1) 75%);display:flex;justify-content:center;overflow:hidden}
+.app{width:100%;max-width:430px;height:100%;position:relative;display:flex;flex-direction:column}
+.hidden{display:none!important}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.screen{height:100%;display:flex;flex-direction:column;min-height:0}
+
+/* menu */
+.topbar{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--panel);border:1px solid var(--line)}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:linear-gradient(135deg,#ff4fb3,#4fd8ff);border:3px solid var(--gold);margin:0 auto}
+.currency{flex:1;display:flex;gap:6px;justify-content:flex-end}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill b{color:var(--gold)}
+.hero{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+.hero-card{width:190px;height:270px;border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:linear-gradient(160deg,#1d3550,#06101a);border:3px solid var(--pink);box-shadow:0 0 30px rgba(255,79,179,.45);position:relative}
+.hero-card .emo{font-size:96px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.hero-card .nm{font-size:22px;font-weight:800;color:var(--gold);text-shadow:0 2px 0 #000}
+.hero-card .sub{font-size:12px;color:var(--cyan)}
+.badge{position:absolute;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;border:2px solid #fff}
+.badge.c{top:-12px;left:-12px;background:var(--cyan);color:#022}
+.badge.p{bottom:-12px;right:-12px;background:var(--orange);color:#310}
+.side-card{position:absolute;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:var(--panel);border:2px solid var(--gold)}
+.side-card.l{left:14px;top:14%}
+.side-card.r{right:14px;bottom:18%}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#000d;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;white-space:nowrap}
+.toast.show{opacity:1}
+.deck-btn{align-self:center;margin:8px 0 12px;padding:12px 36px;border-radius:14px;background:var(--panel);border:2px solid var(--cyan);font-weight:800;font-size:16px;color:var(--cyan)}
+.play-btn{margin:0 16px 12px;padding:18px;border-radius:18px;font-size:32px;font-weight:800;letter-spacing:2px;background:linear-gradient(180deg,#4fb0ff,#1d4fb8);border:2px solid #cfe6ff;box-shadow:0 6px 0 #0c2a5e,0 0 28px rgba(79,176,255,.6);text-shadow:0 2px 0 #000}
+.play-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #0c2a5e}
+
+/* bottom nav (shared) */
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:10px 8px 14px;background:linear-gradient(180deg,#0c1d2c,#050c14);border-top:1px solid var(--line)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);padding:6px 0;border-radius:12px}
+.nav button .ic{font-size:24px}
+.nav button.on{color:var(--cyan)}
+.nav button.main .ic{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#2a6a9a,#0c2236);border:2px solid var(--cyan);margin-top:-22px;font-size:26px}
+
+/* collection */
+.ctitle{margin:10px auto 0;padding:10px 40px;font-size:22px;font-weight:800;background:linear-gradient(180deg,#24435e,#0b1a28);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%);text-align:center}
+.tabs{display:flex;justify-content:space-around;padding:10px 0 0;font-size:17px;font-weight:700}
+.tabs button{padding:6px 12px;color:var(--muted);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-color:#fff}
+.decks{display:flex;gap:12px;padding:12px 12px 8px;overflow-x:auto;border-bottom:1px solid var(--line)}
+.dtile{flex:0 0 auto;width:92px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
+.dbox{width:84px;height:84px;border-radius:14px;display:grid;place-items:center;font-size:34px;background:var(--panel);border:2px solid var(--line)}
+.dtile.on .dbox{border-color:var(--gold);box-shadow:0 0 14px rgba(245,185,58,.5)}
+.dtile.on{color:var(--ink);font-weight:700}
+.dbox.add{font-size:40px;color:var(--muted);border-style:dashed}
+.dinfo{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-size:14px}
+.dinfo b{color:var(--gold)}
+.strip{display:flex;gap:4px;padding:0 10px 8px;overflow-x:auto;min-height:44px;align-items:center}
+.strip .mini{flex:0 0 auto;width:34px;height:44px;border-radius:6px;font-size:16px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line)}
+.grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;align-content:start;min-height:0}
+.card{aspect-ratio:5/7;border-radius:12px;background:linear-gradient(160deg,#1d3550,#06101a);border:2px solid var(--cyan);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;padding:4px}
+.card .emo{font-size:30px}
+.card .nm{font-size:11px;font-weight:700;text-align:center;line-height:1.2;margin-top:2px}
+.card .badge{width:24px;height:24px;font-size:12px;top:-6px;left:-6px;border-width:1px}
+.card .badge.p{top:-6px;bottom:auto;left:auto;right:-6px}
+.card .cnt{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:var(--green);color:#042;font-size:11px;font-weight:800;border-radius:999px;padding:0 7px;border:1px solid #fff}
+.card.locked{filter:grayscale(1);opacity:.55}
+.card.locked .emo{filter:grayscale(1)}
+.card.inDeck{border-color:var(--gold)}
+
+/* game */
+#game{padding:8px;gap:0}
+.ghead{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 8px}
+.turn{font-size:18px;font-weight:800;color:var(--gold)}
+.energy{display:flex;gap:4px;align-items:center}
+.orb{width:18px;height:18px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.orb.off{background:#1a2a33;box-shadow:none;border:1px solid #345}
+.quit{font-size:13px;padding:6px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line)}
+.lanes{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0}
+.lane{flex:1;display:grid;grid-template-rows:1fr 1fr;border-radius:14px;background:var(--panel);border:1px solid var(--line);padding:6px;gap:6px;min-height:0}
+.side{display:flex;gap:6px;align-items:center;justify-content:center;border-radius:10px;padding:4px;position:relative}
+.side.p.target{background:rgba(125,255,106,.12);outline:2px dashed var(--green);cursor:pointer}
+.slot-total{position:absolute;left:4px;top:4px;font-weight:800;font-size:14px;color:#fff;background:#000a;border-radius:8px;padding:0 6px}
+.slot-total.win{color:var(--green)}
+.slot-total.lose{color:var(--pink)}
+.empty{font-size:12px;color:#5a7085}
+.mini2{width:58px;height:78px;border-radius:10px;background:linear-gradient(160deg,#1d3550,#06101a);border:2px solid var(--cyan);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;position:relative;font-weight:800}
+.mini2.bot{border-color:var(--pink)}
+.mini2 small{font-size:10px;font-weight:700;margin-top:-2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:54px}
+.mini2 .pw{position:absolute;bottom:-6px;right:-6px;background:var(--orange);color:#310;border-radius:50%;width:22px;height:22px;font-size:12px;display:grid;place-items:center;border:1px solid #fff}
+.hint{text-align:center;font-size:13px;color:var(--muted);min-height:18px;margin:6px 0 4px}
+.hand{display:flex;gap:8px;justify-content:center;padding:4px 0 6px;min-height:120px}
+.hcard{width:92px;height:124px;border-radius:14px;background:linear-gradient(160deg,#1d3550,#06101a);border:2px solid var(--cyan);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:transform .15s}
+.hcard.sel{transform:translateY(-14px);border-color:var(--gold);box-shadow:0 0 18px var(--gold)}
+.hcard.dis{opacity:.4;filter:grayscale(.6)}
+.hcard .emo{font-size:38px}
+.hcard .nm{font-size:13px;font-weight:700;margin-top:2px}
+.hcard .badge{width:30px;height:30px;font-size:15px;top:-8px;left:-8px;border-width:2px}
+.hcard .badge.p{top:auto;bottom:-8px;right:-8px;left:auto}
+.endbtn{margin:4px 0;padding:14px;border-radius:14px;font-weight:800;font-size:18px;background:linear-gradient(180deg,#f5b93a,#b8760c);color:#2a1700;border:2px solid #ffe3a0;box-shadow:0 5px 0 #6b4306}
+.endbtn:disabled{opacity:.4}
+.endbtn:active{transform:translateY(3px)}
+
+.overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;z-index:40;padding:20px}
+.result{background:linear-gradient(160deg,#16304a,#05101a);border:2px solid var(--gold);border-radius:20px;padding:24px;width:100%;max-width:340px;text-align:center}
+.result h2{font-size:30px;margin-bottom:6px}
+.result p{color:var(--muted);margin-bottom:16px;line-height:1.5}
+.result .btns{display:flex;flex-direction:column;gap:10px}
+.result .btn{padding:12px;border-radius:12px;font-weight:800;font-size:16px}
+.result .btn.a{background:linear-gradient(180deg,#4fb0ff,#1d4fb8)}
+.result .btn.b{background:var(--panel);border:1px solid var(--line)}
+
+.shophead{position:relative;height:74px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#14283d,#0a1624);border-bottom:2px solid #2d5f86;margin:0 -0px}
+.shophead h1{font-size:26px;font-weight:800}
+.cur{position:absolute;top:50%;transform:translateY(-50%);font-weight:800;font-size:18px;padding:6px 14px;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%)}
+.cur.tok{left:0;background:linear-gradient(90deg,#4fb0ff,#1d6fb8)}
+.cur.gold{right:0;background:linear-gradient(90deg,#c48a1c,#f5b93a);color:#2a1700}
+.stabs{display:flex;justify-content:space-around;padding:10px 0 0;font-size:16px;font-weight:700;background:#0a1624}
+.stabs button{padding:6px 10px;color:var(--muted);border-bottom:3px solid transparent}
+.stabs button.on{color:var(--ink);border-color:#fff}
+.offers{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:14px;min-height:0}
+.offer{border-radius:16px;padding:14px;background:radial-gradient(ellipse at 50% 40%,#3a1d63,#12082a 75%);border:2px solid #8a4fd6;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+.offer .timer{align-self:flex-start;background:#8b1d1d;padding:3px 10px;font-size:12px;font-weight:700;clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
+.offer h3{font-size:24px;font-weight:800;color:#e18cff;text-shadow:0 2px 0 #000}
+.items{display:flex;gap:18px;justify-content:center;width:100%;margin:6px 0}
+.item{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#b8ffb0;text-align:center}
+.item i{font-style:normal;font-size:46px}
+.price{padding:10px 34px;font-size:22px;font-weight:800;background:linear-gradient(180deg,#5a2aa8,#2a1055);border:2px solid #b98cff;border-radius:10px;color:#fff;clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%)}
+.price:active{transform:translateY(2px)}
+
+.match{background:radial-gradient(ellipse at 50% 45%,#3a1a6a 0%,#140a2e 45%,#05030d 100%);align-items:center;padding:0 0 16px;overflow:hidden}
+.mhead{width:100%;text-align:center;padding:36px 16px 14px;background:linear-gradient(180deg,#0b0b14,#1a1a2a);border-bottom:2px solid #2e2e48}
+.mhead h1{font-size:30px;font-weight:800;text-shadow:0 2px 0 #000}
+.mhead p{font-size:16px;color:#d6d6f0;margin-top:4px}
+.mstage{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+.mp{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mhex{width:112px;height:124px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#7a5cff,#2a1f55);display:grid;place-items:center;font-size:56px;border:0}
+.mname{font-size:20px;font-weight:800;color:#f1f1ff}
+.mtag{font-size:13px;color:#9fb0d0}
+.vs{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:40px;font-weight:800;font-style:italic;background:#000;border:3px solid #e8b6ff;box-shadow:0 0 24px #b37bff,0 0 50px #5a2aff}
+.mfind{font-size:20px;color:#e8e8ff;text-align:center;line-height:1.7}
+.cancel{margin:0 auto;width:calc(100% - 60px);max-width:300px;padding:14px;border-radius:12px;font-size:20px;font-weight:800;background:linear-gradient(180deg,#b62a2a,#5b0f0f);border:2px solid #ff9a9a}
+
+.gtop{display:flex;align-items:center;justify-content:space-between;padding:4px 4px 6px;gap:8px}
+.gp{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;min-width:0}
+.gp.right{flex-direction:row-reverse;text-align:right}
+.gp span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.gavatar{width:44px;height:44px;flex:0 0 auto;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(135deg,#ff4fb3,#4fd8ff);display:grid;place-items:center;font-size:24px}
+.gturn{width:50px;height:50px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;font-size:26px;font-weight:800;background:linear-gradient(160deg,#1d4f7a,#06101a);border:2px solid var(--cyan);box-shadow:0 0 14px rgba(79,216,255,.5)}
+.locname{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:800;background:#000b;border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap;color:var(--muted);z-index:2}
+.lane{position:relative}
+.gbar{display:grid;grid-template-columns:1fr 64px 1fr;gap:8px;align-items:center;padding:6px 0 4px}
+.surr{padding:14px 8px;border-radius:12px;font-weight:800;font-size:17px;background:linear-gradient(180deg,#b62a2a,#5b0f0f);border:2px solid #ff9a9a;color:#fff}
+.surr:disabled{opacity:.4}
+.gorb{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800;background:radial-gradient(circle at 35% 30%,#dff6ff,#4fb0ff 55%,#1d4fb8);box-shadow:0 0 18px #4fb0ff;margin:0 auto;color:#fff;text-shadow:0 2px 0 #0a2a50}
+.endbtn{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:10px 8px;border-radius:12px;font-weight:800;font-size:17px;background:linear-gradient(180deg,#8a4fd6,#3a1d63);color:#fff;border:2px solid #d9b8ff}
+.endbtn small{font-size:15px;color:#f0e0ff}
+.endbtn:disabled{opacity:.4}
+
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1;min-height:0;align-items:stretch}
+.col{display:flex;flex-direction:column;min-height:0;gap:4px;padding:14px 0 14px}
+.zone{flex:1;min-height:0;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-content:center;border-radius:10px;padding:4px;position:relative}
+.zone.opp{align-content:flex-end}
+.zone.me{align-content:flex-start;border:1px dashed rgba(79,216,255,.2)}
+.zone.me.target{background:rgba(125,255,106,.12);border:2px dashed var(--green);cursor:pointer}
+.zone .mini2{width:52px;height:68px;font-size:18px}
+.zone .mini2 small{max-width:48px;font-size:9px}
+.zone .empty{font-size:11px}
+.locCard{position:relative;flex:0 0 auto;border-radius:14px;border:2px solid #e7b64b;background:linear-gradient(170deg,#3b2a1a,#0c1a24);padding:16px 6px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;box-shadow:0 0 14px rgba(245,185,58,.25)}
+.lname{font-size:14px;font-weight:800;color:#fff;text-shadow:0 2px 0 #000}
+.ldesc{font-size:10px;color:#cfd9e6}
+.hexTot{position:absolute;left:50%;transform:translateX(-50%);width:36px;height:36px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#7a4f2e;display:grid;place-items:center;font-weight:800;font-size:16px;color:#fff;text-shadow:0 1px 0 #000}
+.hexTot.top{top:-16px}
+.hexTot.bot{bottom:-16px}
+.hexTot.win{background:#2a8f3e}
+.hexTot.lose{background:#8f2a55}
+
+.zone.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-content:center;justify-content:stretch}
+.grid2 .mini2{width:100%;height:auto;aspect-ratio:5/7;font-size:16px}
+.grid2 .mini2 small{max-width:100%;font-size:8px}
+.slot{width:100%;aspect-ratio:5/7;border-radius:8px;border:1px dashed rgba(79,216,255,.35);display:grid;place-items:center;font-size:9px;font-weight:700;color:#5a7085;text-align:center;padding:2px}
+.ldesc{line-height:1.3;padding:0 4px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px}
+.stake{font-size:14px;color:var(--muted)}
+.stake b{color:var(--gold)}
+.snap{padding:8px 16px;border-radius:12px;font-weight:800;font-size:15px;background:linear-gradient(180deg,#ff6a3d,#a8290f);border:2px solid #ffc7a8;color:#fff}
+.snap small{font-size:12px;font-weight:700}
+.snap:disabled{opacity:.4}
+.surr small,.endbtn small{display:block;font-size:11px;font-weight:700}
+.hcard{touch-action:none;user-select:none}
+.ghost{position:fixed;width:84px;height:116px;transform:translate(-50%,-60%);pointer-events:none;z-index:60;border-radius:12px;background:linear-gradient(160deg,#1d3550,#06101a);border:2px solid var(--gold);box-shadow:0 0 18px var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:.92}
+.ghost .emo{font-size:36px}
+.ghost .nm{font-size:12px;font-weight:700}
+body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--green)}
+
+.lanes{gap:6px}
+.col{display:grid;grid-template-rows:1fr auto auto auto 1fr;gap:4px;padding:0;min-height:0}
+.zone{min-height:0;overflow:hidden;position:relative}
+.zone.grid2{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;align-content:stretch;gap:4px;padding:4px}
+.grid2 .mini2{width:100%;height:100%;aspect-ratio:auto;font-size:14px;padding:2px;border-radius:8px}
+.grid2 .mini2 small{font-size:8px;max-width:100%}
+.grid2 .mini2 .pw{width:18px;height:18px;font-size:11px;bottom:-4px;right:-4px}
+.grid2 .slot{height:100%;aspect-ratio:auto;font-size:9px}
+.locCard{position:relative;border-radius:12px;padding:6px 4px;gap:3px;display:flex;flex-direction:column;align-items:center;min-width:0}
+.lname{font-size:12px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ldesc{font-size:9.5px;line-height:1.25;color:#cfd9e6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.tots{display:flex;justify-content:space-between;width:100%;margin-top:2px}
+.tot{min-width:30px;padding:1px 6px;border-radius:999px;font-weight:800;font-size:13px;background:#7a4f2e;color:#fff;text-align:center}
+.tot.win{background:#2a8f3e}
+.tot.lose{background:#8f2a55}
+.hexTot{display:none}
+.hand{height:128px;min-height:0}
+.hint{min-height:0;margin:2px 0}
+.srow{margin:2px 0}
+.tot-row{display:flex;justify-content:center}
+.tot{min-width:40px;font-size:15px}
+.hcard .badge.p{top:-8px;bottom:auto;right:-8px;left:auto}
+.mini2 .pw{top:-6px;bottom:auto;right:-6px}
+.grid2 .mini2 .pw{top:-4px;bottom:auto;right:-4px}
+.zone.me.blocked{background:repeating-linear-gradient(45deg,#2a0d18 0 8px,#150609 8px 16px);border:1px solid #ff6b8a}
+.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;z-index:0;pointer-events:none}
+.badge,.pw{z-index:2}
+.hcard:has(.art) .nm,.mini2:has(.art) small,.card:has(.art) .nm{display:none}
+.hcard:has(.art){padding:0;overflow:visible}
+.card:has(.art){padding:0;overflow:hidden}
+.mini2:has(.art){padding:0;overflow:hidden}
+.evt{font-size:12px;color:var(--gold);text-align:center;line-height:1.4;padding:2px 6px}
+.evt:empty{display:none}
+.hcard.cut{border-color:var(--gold);box-shadow:0 0 12px var(--gold)}
+.hcard.cut .badge.c{background:var(--gold);color:#2a1700}
+.backart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;transform:translate(7px,-5px) rotate(5deg);pointer-events:none}
+.hcard:has(.backart),.card:has(.backart),.mini2:has(.backart){overflow:visible}
+
+.pvov{position:fixed;inset:0;background:rgba(0,0,0,.82);display:grid;place-items:center;z-index:70;padding:20px}
+.pvbox{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:320px}
+.pv-card{position:relative;width:min(68vw,260px);aspect-ratio:5/7;border-radius:16px;border:3px solid var(--gold);background:linear-gradient(160deg,#1d3550,#06101a);box-shadow:0 0 30px rgba(245,185,58,.45);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pv-card.hasart{border:0;background:none;box-shadow:none}
+.pv-card .art{border-radius:16px}
+.pv-card .badge{width:52px;height:52px;font-size:28px;top:-14px;left:-14px;bottom:auto;right:auto}
+.pv-card .badge.p{top:-14px;right:-14px;left:auto;bottom:auto}
+.pv-emo{font-size:110px;line-height:1}
+.pv-name{font-size:20px;font-weight:800;margin-top:10px}
+.pv-text{text-align:center;color:#fff;line-height:1.45}
+.pv-text b{font-size:20px;color:var(--gold)}
+.pv-text .ab{margin-top:8px;font-size:15px}
+.pv-text .none{margin-top:8px;font-size:14px;color:var(--muted)}
+.card,.hcard,.mini2{-webkit-touch-callout:none;user-select:none}
+.gface{position:relative;width:100%;height:100%;font-size:40px;display:grid;place-items:center;border-radius:12px;overflow:hidden}
+.ghost{padding:0}
+
+.dtop{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:6px 8px;flex:0 0 auto}
+.dslot{position:relative;aspect-ratio:5/7;border-radius:8px;background:linear-gradient(160deg,#1d3550,#06101a);border:2px solid var(--cyan);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;min-width:0}
+.dslot.empty{border:1px dashed rgba(79,216,255,.35);background:none;color:#5a7085;font-size:20px}
+.dslot.hasart{border:0;background:none}
+.dslot.hasart .art{border-radius:8px}
+.dslot .ds-emo{font-size:22px}
+.dslot .ds-nm{font-size:8px;font-weight:700;text-align:center;line-height:1.1}
+.dslot .badge{width:18px;height:18px;font-size:10px;top:-4px;left:-4px;border-width:1px;bottom:auto;right:auto}
+.dslot .badge.p{left:auto;right:-4px;top:-4px}
+.dsub{font-size:12px;color:var(--muted);text-align:center;padding:2px 0 4px}
+#deck .dbox{width:52px;height:52px;font-size:20px}
+#deck .dtile{width:70px;font-size:11px}
+#deck .grid{padding-top:6px}
+
+/* owned list: normal scrolling; the grip at the bottom of each card is the only drag handle */
+#deck #grid{grid-template-columns:repeat(4,1fr);flex:1 1 auto;min-height:0;overflow-y:auto;padding:6px 8px}
+#deck #grid .card{padding:0}
+.grip{position:absolute;left:0;right:0;bottom:0;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:2px;color:#e6fbff;background:rgba(0,0,0,.55);border-radius:0 0 12px 12px;touch-action:none;user-select:none;z-index:1}
+#deck #grid .card{padding-bottom:26px}
+/* deck list: keep each card's contents inside its own box so nothing overlaps the grip or the next card */
+#deck #grid .card{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 4px 28px;overflow:hidden;min-width:0}
+#deck #grid .card:has(.art){padding:0}
+#deck #grid .card .emo{font-size:26px;line-height:1;max-height:45%;display:flex;align-items:center;justify-content:center}
+#deck #grid .card .nm{font-size:10px;line-height:1.15;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;padding:0 2px}
+#deck #grid .card .badge{top:-6px;left:-6px}
+#deck #grid .card .badge.p{top:-6px;right:-6px;left:auto}
+#deck #grid .card .cnt{top:-6px;bottom:auto;right:-6px;left:auto;transform:none}
+
+/* owned list (deck editor): clean grid, the drag grip sits below each card and never overlaps */
+#deck #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 8px;align-content:start;flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px}
+#deck .ocell{display:flex;flex-direction:column;gap:4px;min-width:0}
+#deck .ocell .card{position:relative;width:100%;aspect-ratio:5/7;padding:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:2px solid var(--cyan);background:linear-gradient(160deg,#1d3550,#06101a)}
+#deck .ocell .card.inDeck{border-color:var(--gold)}
+#deck .ocell .card:has(.art){border:0;background:none}
+#deck .ocell .card .emo{font-size:30px;line-height:1}
+#deck .ocell .card .nm{font-size:10px;line-height:1.15;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;text-align:center}
+#deck .ocell .card:has(.art) .nm,#deck .ocell .card:has(.art) .emo{display:none}
+#deck .ocell .card .badge{position:absolute;width:22px;height:22px;font-size:11px;top:-5px;left:-5px;bottom:auto;right:auto;border-width:1px;z-index:2}
+#deck .ocell .card .badge.p{left:auto;right:-5px}
+#deck .ocell .card .cnt{position:absolute;top:-5px;right:-5px;left:auto;bottom:auto;transform:none;font-size:10px;padding:0 5px;z-index:2}
+#deck .ocell .grip{position:static;display:flex;align-items:center;justify-content:center;height:22px;border-radius:8px;background:rgba(255,255,255,.08);color:#cfe;font-size:11px;letter-spacing:1px;touch-action:none;user-select:none}
+.srbtns{display:flex;gap:8px;align-items:center}
+.undo{padding:8px 12px;border-radius:12px;font-weight:800;font-size:14px;background:var(--panel);border:2px solid var(--cyan);color:var(--cyan)}
+.undo:disabled{opacity:.35}
+.hero-card.hasart{padding:0;border:0;background:none;box-shadow:none;overflow:visible}
+.side-card{overflow:hidden}
+.side-card .art{border-radius:50%}
+.hero-card.hasart .art{border-radius:18px}
+
+.tb{display:grid;grid-template-columns:44px 1fr 96px 1fr 44px;grid-template-rows:auto auto auto;gap:6px;align-items:center;padding:10px 8px 4px}
+.tb-gear{grid-column:1;grid-row:1/4;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--panel);border:1px solid var(--line);justify-self:center}
+.tb-mail{grid-column:5;grid-row:1/4;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--panel);border:1px solid var(--line);justify-self:center}
+.cur-panel{height:36px;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:17px;font-weight:800;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);min-width:0;white-space:nowrap}
+.cur-panel.gold{grid-column:2;grid-row:1;background:linear-gradient(90deg,#4fb0ff,#1d6fb8);color:#fff;justify-content:flex-start}
+.cur-panel.dia{grid-column:4;grid-row:1;background:linear-gradient(90deg,#c48a1c,#f5b93a);color:#2a1700;justify-content:flex-end}
+.season{grid-column:2;grid-row:2;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;background:#0f1d2b;border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:700;min-width:0}
+.season small{color:var(--muted);font-size:11px;font-weight:600}
+.quest{grid-column:4;grid-row:2;height:30px;display:flex;align-items:center;justify-content:center;gap:6px;background:#0f1d2b;border:1px solid var(--line);border-radius:10px;font-size:13px;font-weight:700}
+.avatar-box{grid-column:3;grid-row:1/3;justify-self:center;cursor:pointer}
+.avatar-box .avatar{width:90px;height:98px;margin:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border:0;background-color:#2a1f45;background-size:cover;background-position:center;display:grid;place-items:center;font-size:44px;position:relative}
+.avatar-box{width:96px;height:104px;padding:3px;background:linear-gradient(135deg,#ff4fb3,#4fd8ff);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);display:grid;place-items:center}
+.rank-pill{grid-column:3;grid-row:3;justify-self:center;font-size:12px;font-weight:700;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+
+.uitop{position:relative;width:100%;aspect-ratio:740 / 240;margin-bottom:6px}
+.uitop > *{position:absolute}
+.ut-abs{background:transparent;border:0;border-radius:50%}
+.ut-val{display:flex;align-items:center;justify-content:flex-end;padding-right:6px}
+.ut-val b{font-size:clamp(14px,4.4vw,22px);font-weight:800;color:#fff;text-shadow:0 2px 0 #000}
+.ut-val.dia{justify-content:flex-end}
+.ut-val.gold{justify-content:flex-end}
+.ut-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#e6f2ff;font-weight:800;font-size:clamp(11px,3.4vw,15px);text-shadow:0 1px 0 #000}
+.ut-panel small{font-size:clamp(9px,2.6vw,11px);font-weight:600;color:#9fb5c8}
+.ut-avatar{display:grid;place-items:center;cursor:pointer;border-radius:50%;overflow:hidden}
+.ut-avatar .avatar{width:100%;height:100%;border-radius:50%;margin:0;background-color:#2a1f45;background-size:cover;background-position:center;display:grid;place-items:center;font-size:56px;border:0;clip-path:none}
+.ut-rank{display:flex;align-items:center;justify-content:center;color:#e6f2ff;font-size:clamp(10px,3vw,13px)}
+.ut-rank b{font-weight:800;text-shadow:0 1px 0 #000}
+
+.uitop-art{position:absolute;inset:0;background:url(img/ui-top.png) top center / 100% auto no-repeat;pointer-events:none;z-index:1}
+.ut-avatar{z-index:0}
+.ut-abs,.ut-val,.ut-panel,.ut-rank{z-index:2}
+.ut-collplate{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e6f2ff;text-shadow:0 1px 0 #000}
+.ut-collplate span{font-size:clamp(9px,2.8vw,12px);font-weight:700;color:#9fb5c8}
+.ut-collplate b{font-size:clamp(13px,4vw,18px);font-weight:800}
+
+.hero{position:relative;flex:0 0 auto;height:330px;min-height:0;display:block}
+.hero-card{position:absolute;left:50%;margin-left:-91px;top:14px;width:182px;height:254px}
+.hero-card .badge.c{top:-12px;left:-12px;bottom:auto;right:auto}
+.hero-card .badge.p{top:-12px;right:-12px;bottom:auto;left:auto}
+.side-card{width:76px;height:76px}
+.side-card.l{left:calc(50% - 160px);top:64px}
+.side-card.r{left:calc(50% + 86px);top:236px}
+.mini-card{position:absolute;width:80px;height:112px;border-radius:12px;border:2px solid var(--cyan);background:linear-gradient(160deg,#1d3550,#06101a);overflow:hidden;box-shadow:0 0 12px rgba(79,216,255,.35)}
+.mini-card.tr{left:calc(50% + 68px);top:0}
+.mini-card.bl{left:calc(50% - 150px);top:204px}
+.mini-card:has(.art){border:0;background:none;overflow:visible}
+.mini-card .emo{height:100%;display:flex;align-items:center;justify-content:center;font-size:34px}
+.mini-card .badge{width:22px;height:22px;font-size:12px;top:-6px;left:-6px;bottom:auto;right:auto;border-width:1px}
+.mini-card .badge.p{top:-6px;right:-6px;left:auto}
+.side-card .art{border-radius:50%}
+
+/* main menu: the screen is locked to the viewport; the bottom nav is pinned to the bottom and never moves with content */
+#menu{height:100%;overflow:hidden}
+#menu .hero{height:min(330px,40vh);flex:0 0 auto}
+#menu .deck-btn,#menu .play-btn{flex:0 0 auto}
+#menu .nav{margin-top:auto;flex:0 0 auto}
+
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes glow{0%,100%{box-shadow:0 0 16px rgba(255,79,179,.40)}50%{box-shadow:0 0 34px rgba(255,79,179,.85)}}
+@keyframes pop{from{opacity:0;scale:.75}to{opacity:1;scale:1}}
+.side-card,.mini-card{animation:float 4s ease-in-out infinite}
+.side-card.r{animation-delay:-1.2s}
+.mini-card.tr{animation-delay:-.6s}
+.mini-card.bl{animation-duration:4.8s;animation-delay:-2s}
+.hero-card{animation:float 4.5s ease-in-out infinite,glow 3s ease-in-out infinite}
+.enter{animation:pop .45s ease-out both !important}
+.hero-card:active,.side-card:active,.mini-card:active{scale:.96;transition:scale .12s}
+@media (prefers-reduced-motion: reduce){*{animation:none !important;transition:none !important}}
+
+/* Cost badge uses the supplied ring artwork; the number sits on top of it */
+.badge.c{background:url(img/cost-ring.png) center / contain no-repeat;border:0;color:#fff;text-shadow:0 2px 0 #022,0 0 6px #001}
+.hcard.cut .badge.c{background:url(img/cost-ring.png) center / contain no-repeat;border:0;filter:hue-rotate(-45deg) saturate(2.2) brightness(1.15);color:#fff}
+
+/* Power badge uses the supplied ring artwork; the number sits on top of it */
+.badge.p{background:url(img/power-ring.png) center / contain no-repeat;border:0;color:#fff;text-shadow:0 2px 0 #310,0 0 6px #100}
+
+/* bottom menu: the supplied artwork is the bar; transparent buttons sit over each slot */
+.navimg{position:relative;flex:0 0 auto;width:100%;aspect-ratio:1770 / 740;background:url(img/nav.png) center / 100% 100% no-repeat;margin-top:auto}
+.navimg button{position:absolute;background:transparent;border:0;border-radius:18px;padding:0;cursor:pointer}
+.navimg button:active{background:rgba(255,255,255,.12)}
+#menu .navimg{margin-top:auto}
+
+/* main menu: full-size hero card; the spacing around it is tightened so the bottom menu stays on screen */
+#menu{overflow:hidden}
+#menu .hero{height:312px;flex:0 1 312px;min-height:200px;zoom:1}
+#menu .play-btn{padding:12px;font-size:24px;margin:4px 16px 0}
+#menu .deck-btn{margin:2px auto 4px;padding:6px 28px}
+#menu .navimg{margin-top:-30px;position:relative;flex:0 0 auto}
+
+.spane{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:14px}
+.btns{display:flex;gap:6px;flex-shrink:0}
+.btn-s{padding:6px 10px;border-radius:10px;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(180deg,#4fb0ff,#1d4fb8);border:1px solid #cfe6ff}
+.btn-s.red{background:linear-gradient(180deg,#e05555,#8a1d1d);border-color:#ffb3b3}
+.muted{color:var(--muted);font-size:12px}
+.empty{color:var(--muted);text-align:center;padding:24px 8px;font-size:14px}
+.chatlist{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px;background:rgba(8,20,32,.6);border-radius:12px;border:1px solid var(--line)}
+.msg{font-size:14px;line-height:1.4;word-break:break-word}
+.msg b{color:var(--gold)}
+.chatin{display:flex;gap:6px}
+.chatin input{flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit}
+.chatlist{flex:1 1 0;min-height:0}
+.chatin{flex:0 0 auto;display:flex;gap:6px;align-items:center}
+.chatin input{height:42px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ MENU ============ -->
+  <section id="menu" class="screen">
+    <div class="uitop">
+      <div class="uitop-art"></div>
+      <button class="ut-abs" style="left:1.62%;top:5.00%;width:8.38%;height:25.83%" data-toast="ตั้งค่ายังไม่เปิดใช้งาน" aria-label="ตั้งค่า"></button>
+      <div class="ut-val gold" style="left:20.27%;top:11.67%;width:18.92%;height:25.00%"><b id="goldVal">500</b></div>
+      <div class="ut-val dia" style="left:60.81%;top:11.67%;width:16.89%;height:25.00%"><b id="diaVal">0</b></div>
+      <button class="ut-abs" style="left:86.49%;top:6.67%;width:9.73%;height:20.00%" data-toast="กล่องจดหมายยังไม่เปิดใช้งาน" aria-label="กล่องจดหมาย"></button>
+      <div class="ut-panel" style="left:2.97%;top:38.33%;width:34.19%;height:37.92%" data-toast="ซีซั่นพาสยังไม่เปิดใช้งาน"><span>ซีซั่นพาส</span><small>🔒 ยังไม่ปลดล็อก</small></div>
+      <div class="ut-panel" style="left:60.14%;top:38.33%;width:34.46%;height:37.92%" data-toast="เควสยังไม่เปิดใช้งาน"><span>☑️ เควส</span></div>
+      <label class="ut-avatar" style="left:36.35%;top:3.33%;width:25.95%;height:80.00%" title="เปลี่ยนรูปโปรไฟล์">
+        <div class="avatar" id="avatar">🧙</div>
+        <input type="file" id="avatarFile" accept="image/*" hidden>
+      </label>
+      <div class="ut-rank ut-collplate" style="left:40.54%;top:70.00%;width:17.57%;height:22.50%"><span>คอลเลกชัน</span><b id="collNum"></b></div>
+    </div>
+    <div style="text-align:center;font-size:14px;line-height:20px;margin-top:2px"><b>ผู้เล่น</b> · <span id="lvlLine" style="color:var(--muted);font-size:12px">แรงค์ 1</span></div>
+    <div id="netLbl" style="text-align:center;font-size:11px;color:var(--muted);margin-top:0">กำลังเชื่อมต่อ...</div>
+
+    <div class="hero">
+      <div class="side-card l viewable" id="sideL"></div>
+      <div class="side-card r viewable" id="sideR"></div>
+      <div class="mini-card tr viewable" id="miniTR"></div>
+      <div class="mini-card bl viewable" id="miniBL"></div>
+      <div class="hero-card viewable" id="heroCard"></div>
+    </div>
+
+    <button class="deck-btn" id="deckOpen">สำรับ</button>
+    <button class="play-btn" id="playBtn">เล่น</button>
+
+    <nav class="navimg" data-nav>
+      <button style="left:1.58%;top:44.59%;width:16.61%;height:47.30%" data-go="coll" aria-label="คอลเลกชัน"></button>
+      <button style="left:18.64%;top:43.92%;width:15.82%;height:45.95%" data-go="deck" aria-label="สำรับ"></button>
+      <button style="left:34.35%;top:22.97%;width:31.47%;height:77.03%" data-go="menu" aria-label="หน้าหลัก"></button>
+      <button style="left:65.54%;top:44.59%;width:16.10%;height:45.27%" data-go="shop" aria-label="ร้านค้า"></button>
+      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"></button>
+    </nav>
+  </section>
+
+  <!-- ============ COLLECTION ============ -->
+  <section id="coll" class="screen hidden">
+    <div class="ctitle">คอลเลกชัน</div>
+    <div class="tabs">
+      <button class="on">การ์ด</button>
+      <button data-toast="อัลบั้มยังไม่เปิดใช้งาน">อัลบั้ม</button>
+    </div>
+    <div class="dinfo"><span>การ์ดที่มี</span><span><b id="collCount"></b></span></div>
+    <div class="grid" id="collGrid"></div>
+    <nav class="navimg" data-nav>
+      <button style="left:1.58%;top:44.59%;width:16.61%;height:47.30%" data-go="coll" aria-label="คอลเลกชัน"></button>
+      <button style="left:18.64%;top:43.92%;width:15.82%;height:45.95%" data-go="deck" aria-label="สำรับ"></button>
+      <button style="left:34.35%;top:22.97%;width:31.47%;height:77.03%" data-go="menu" aria-label="หน้าหลัก"></button>
+      <button style="left:65.54%;top:44.59%;width:16.10%;height:45.27%" data-go="shop" aria-label="ร้านค้า"></button>
+      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"></button>
+    </nav>
+  </section>
+
+  <!-- ============ DECK ============ -->
+  <section id="deck" class="screen hidden">
+    <div class="ctitle">สำรับ</div>
+    <div class="decks" id="decks"></div>
+    <div class="dinfo"><span id="deckName"></span><span>การ์ดในสำรับ <b id="deckCount"></b>/12 (ต้องครบ 12)</span></div>
+    <div class="dtop" id="strip"></div>
+    <div class="dsub">ลากที่จับ ⋮⋮ ใต้การ์ดขึ้นไปใส่สำรับ · ลากการ์ดในสำรับออกเพื่อเอาออก</div>
+    <div class="grid" id="grid"></div>
+    <nav class="navimg" data-nav>
+      <button style="left:1.58%;top:44.59%;width:16.61%;height:47.30%" data-go="coll" aria-label="คอลเลกชัน"></button>
+      <button style="left:18.64%;top:43.92%;width:15.82%;height:45.95%" data-go="deck" aria-label="สำรับ"></button>
+      <button style="left:34.35%;top:22.97%;width:31.47%;height:77.03%" data-go="menu" aria-label="หน้าหลัก"></button>
+      <button style="left:65.54%;top:44.59%;width:16.10%;height:45.27%" data-go="shop" aria-label="ร้านค้า"></button>
+      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"></button>
+    </nav>
+  </section>
+
+  <!-- ============ SHOP ============ -->
+  <section id="shop" class="screen hidden">
+    <div class="shophead">
+      <span class="cur tok">⚡ 325</span>
+      <h1>ร้านค้า</h1>
+      <span class="cur gold">🥇 517</span>
+    </div>
+    <div class="stabs">
+      <button class="on">ข้อเสนอ</button>
+      <button data-toast="คอสเมติกยังไม่เปิดใช้งาน">คอสเมติค</button>
+      <button data-toast="การ์ดยังไม่เปิดใช้งาน">การ์ด</button>
+    </div>
+    <div class="offers">
+      <div class="offer">
+        <div class="timer">⏱ 6 ว. 6 ชม.</div>
+        <h3>ร่างประจำวัน</h3>
+        <div class="items">
+          <div class="item"><i>💗</i>โทเคนเกิดใหม่ 1 โทเคน</div>
+          <div class="item"><i>🎟️</i>ตั๋วราฟต์ 8 ใบ</div>
+        </div>
+        <button class="price" data-toast="ระบบชำระเงินยังไม่เปิดใช้งาน">฿159.00</button>
+      </div>
+      <div class="offer">
+        <div class="timer">⏱ 6 ว. 6 ชม.</div>
+        <h3>ร่างประจำวัน</h3>
+        <div class="items">
+          <div class="item"><i>💗</i>โทเคนเกิดใหม่ 5 โทเคน</div>
+          <div class="item"><i>🎟️</i>ตั๋วราฟต์ 35 ใบ</div>
+        </div>
+        <button class="price" data-toast="ระบบชำระเงินยังไม่เปิดใช้งาน">฿649.00</button>
+      </div>
+    </div>
+    <nav class="navimg" data-nav>
+      <button style="left:1.58%;top:44.59%;width:16.61%;height:47.30%" data-go="coll" aria-label="คอลเลกชัน"></button>
+      <button style="left:18.64%;top:43.92%;width:15.82%;height:45.95%" data-go="deck" aria-label="สำรับ"></button>
+      <button style="left:34.35%;top:22.97%;width:31.47%;height:77.03%" data-go="menu" aria-label="หน้าหลัก"></button>
+      <button style="left:65.54%;top:44.59%;width:16.10%;height:45.27%" data-go="shop" aria-label="ร้านค้า"></button>
+      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"></button>
+    </nav>
+  </section>
+
+  <!-- ============ MATCHMAKING ============ -->
+  <section id="match" class="screen match hidden">
+    <div class="mhead">
+      <h1>แมตช์</h1>
+      <p id="mStatus">กำลังจับคู่แมตช์...</p>
+    </div>
+    <div class="mstage">
+      <div class="mp">
+        <div class="mhex">🧙</div>
+        <div class="mname">ผู้เล่น</div>
+        <div class="mtag">สำรับ: <span id="mDeckName"></span></div>
+      </div>
+      <div class="vs">VS</div>
+      <div class="mp hidden" id="oppBox">
+        <div class="mhex">🤖</div>
+        <div class="mname" id="oppName"></div>
+        <div class="mtag">ฝ่ายตรงข้าม</div>
+      </div>
+      <p class="mfind" id="mFind">กำลังค้นหาฝ่ายตรงข้าม...</p>
+    </div>
+    <button class="cancel" id="cancelMatch">ยกเลิก</button>
+  </section>
+
+  <!-- ============ SOCIAL (เพื่อน / แชทโลก / ท้าสู้) ============ -->
+  <section id="social" class="screen hidden">
+    <div class="ctitle">เพื่อน</div>
+    <div class="tabs">
+      <button class="on" data-stab="chat">แชทโลก</button>
+      <button data-stab="online">ออนไลน์</button>
+      <button data-stab="friends">เพื่อน</button>
+      <button data-stab="req">คำขอ <b id="reqCount"></b></button>
+    </div>
+    <div class="spane" id="spane"></div>
+    <nav class="navimg" data-nav>
+      <button style="left:1.58%;top:44.59%;width:16.61%;height:47.30%" data-go="coll" aria-label="คอลเลกชัน"></button>
+      <button style="left:18.64%;top:43.92%;width:15.82%;height:45.95%" data-go="deck" aria-label="สำรับ"></button>
+      <button style="left:34.35%;top:22.97%;width:31.47%;height:77.03%" data-go="menu" aria-label="หน้าหลัก"></button>
+      <button style="left:65.54%;top:44.59%;width:16.10%;height:45.27%" data-go="shop" aria-label="ร้านค้า"></button>
+      <button style="left:82.03%;top:43.24%;width:16.55%;height:47.30%" data-go="social" aria-label="เพื่อน"></button>
+    </nav>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="screen hidden">
+    <div class="gtop">
+      <div class="gp"><div class="gavatar">🧙</div><span>ผู้เล่น</span></div>
+      <div class="gturn" id="turnLbl">1</div>
+      <div class="gp right"><div class="gavatar">🤖</div><span id="oppLbl">ฝ่ายตรงข้าม</span></div>
+    </div>
+    <div class="lanes" id="lanes"></div>
+    <div class="hint" id="hint"></div>
+    <div class="srow"><div class="stake" id="stakeLbl"></div><div class="srbtns"><button class="undo" id="undoBtn">↶ ย้อน</button><button class="snap" id="snapBtn"></button></div></div>
+    <div class="evt" id="evt"></div>
+    <div class="hand" id="hand"></div>
+    <div class="gbar">
+      <button class="surr" id="surrBtn">ยอมแพ้</button>
+      <div class="gorb" id="energy"></div>
+      <button class="endbtn" id="endBtn"></button>
+    </div>
+  </section>
+
+  <div class="overlay hidden" id="resultOv">
+    <div class="result">
+      <h2 id="resTitle"></h2>
+      <p id="resText"></p>
+      <div class="btns">
+        <button class="btn a" id="againBtn">เล่นอีกครั้ง</button>
+        <button class="btn b" id="backBtn">กลับหน้าหลัก</button>
+      </div>
+    </div>
+  </div>
+  <div class="pvov hidden" id="pv"><div class="pvbox" id="pvBox"></div></div>
+  <div class="overlay hidden" id="chOv"><div class="result">
+    <h2>คำท้าสู้!</h2><p id="chText"></p>
+    <div class="btns"><button class="btn a" id="chAccept">ตอบรับ</button><button class="btn b" id="chDecline">ปฏิเสธ</button></div>
+  </div></div>
+  <div class="overlay hidden" id="mNotice"><div class="result">
+    <h2>แมตช์ออนไลน์</h2><p id="mNoticeText"></p>
+    <p class="muted">การแข่งออนไลน์แบบเรียลไทม์จะเปิดในขั้นถัดไป</p>
+    <div class="btns"><button class="btn b" id="mNoticeOk">ปิด</button></div>
+  </div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">
+// ---------- เพื่อน / แชทโลก / ท้าสู้ (ออนไลน์) ----------
+let socialTab = 'chat', presenceMap = {}, chatMsgs = [], friendsMap = {}, reqMap = {}, chMap = {}, shownCh = null;
+const esc = t => String(t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const myUid = () => fbUser && fbUser.uid;
+const myDisplayName = () => 'ผู้เล่น-' + myUid().slice(0,4).toUpperCase();
+const SV = () => firebase.database.ServerValue.TIMESTAMP;
+const socialOpen = () => !$('social').classList.contains('hidden');
+
+function startSocial(){
+  const me = myUid(); if(!me) return;
+  const presRef = fbDb.ref('presence/'+me);
+  fbDb.ref('.info/connected').on('value', snap=>{
+    if(snap.val()!==true) return;
+    presRef.onDisconnect().remove();
+    presRef.set({name: myDisplayName(), t: SV()});
+  });
+  fbDb.ref('presence').on('value', s=>{ presenceMap = s.val() || {}; if(socialOpen()) renderSocial(); });
+  fbDb.ref('chat/world').limitToLast(50).on('value', s=>{
+    chatMsgs = Object.values(s.val() || {}).sort((a,b)=>(a.t||0)-(b.t||0));
+    if(socialOpen() && socialTab==='chat') updateChatList();
+  });
+  fbDb.ref('friends/'+me).on('value', s=>{ friendsMap = s.val() || {}; refreshBadge(); if(socialOpen()) renderSocial(); });
+  fbDb.ref('friendReq/'+me).on('value', s=>{ reqMap = s.val() || {}; refreshBadge(); if(socialOpen()) renderSocial(); });
+  fbDb.ref('challenge/'+me).on('value', s=>{ chMap = s.val() || {}; showChallenge(); });
+  fbDb.ref('challengeReply/'+me).on('value', s=>{
+    Object.entries(s.val() || {}).forEach(([from, r])=>handleReply(from, r));
+  });
+  document.querySelectorAll('[data-stab]').forEach(b=>b.addEventListener('click', ()=>{ socialTab = b.dataset.stab; renderSocial(); }));
+  $('chAccept').addEventListener('click', ()=>respond(...shownChallenge(), true));
+  $('chDecline').addEventListener('click', ()=>respond(...shownChallenge(), false));
+  $('mNoticeOk').addEventListener('click', ()=>$('mNotice').classList.add('hidden'));
+}
+function refreshBadge(){ const n = Object.keys(reqMap).length; if($('reqCount')) $('reqCount').textContent = n ? n : ''; }
+
+function updateChatList(){
+  const list = $('chatList'); if(!list) return;
+  list.innerHTML = chatMsgs.map(m=>`<div class="msg"><b>${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('') || '<div class="empty">ยังไม่มีข้อความ</div>';
+  list.scrollTop = list.scrollHeight;
+}
+function renderSocial(){
+  if(!myUid()){ $('spane').innerHTML = '<div class="empty">ยังไม่ได้เชื่อมต่อออนไลน์</div>'; return; }
+  document.querySelectorAll('[data-stab]').forEach(b=>b.classList.toggle('on', b.dataset.stab===socialTab));
+  const pane = $('spane');
+  if(socialTab==='chat'){
+    if(!$('chatIn')){
+      pane.innerHTML = `<div class="chatlist" id="chatList"></div>
+        <div class="chatin"><input id="chatIn" maxlength="200" placeholder="พิมพ์ข้อความถึงทุกคน..." autocomplete="off"><button class="btn-s" id="chatSend">ส่ง</button></div>`;
+      $('chatSend').onclick = sendChat;
+      $('chatIn').onkeydown = e=>{ if(e.key==='Enter') sendChat(); };
+    }
+    updateChatList();
+    return;
+  }
+  if(socialTab==='online'){
+    const rows = Object.entries(presenceMap).filter(([id])=>id!==myUid()).map(([id,p])=>
+      `<div class="row"><span><b>${esc(p.name)}</b> <small class="muted">ออนไลน์</small></span><span class="btns">` +
+      (friendsMap[id] ? '' : `<button class="btn-s" data-add="${id}" data-name="${esc(p.name)}">แอดเพื่อน</button>`) +
+      `<button class="btn-s red" data-chal="${id}" data-name="${esc(p.name)}">ท้าสู้</button></span></div>`);
+    pane.innerHTML = rows.join('') || '<div class="empty">ยังไม่มีผู้เล่นออนไลน์คนอื่น</div>';
+  } else if(socialTab==='friends'){
+    const rows = Object.entries(friendsMap).map(([id,f])=>
+      `<div class="row"><span><b>${esc(f.name)}</b></span><span class="btns"><button class="btn-s red" data-chal="${id}" data-name="${esc(f.name)}">ท้าสู้</button></span></div>`);
+    pane.innerHTML = rows.join('') || '<div class="empty">ยังไม่มีเพื่อน แอดเพื่อนจากแท็บออนไลน์</div>';
+  } else if(socialTab==='req'){
+    const rows = Object.entries(reqMap).map(([id,r])=>
+      `<div class="row"><span><b>${esc(r.name)}</b> อยากเป็นเพื่อน</span><span class="btns">` +
+      `<button class="btn-s" data-acc="${id}" data-name="${esc(r.name)}">ยอมรับ</button>` +
+      `<button class="btn-s red" data-rej="${id}">ปฏิเสธ</button></span></div>`);
+    pane.innerHTML = rows.join('') || '<div class="empty">ไม่มีคำขอเป็นเพื่อน</div>';
+  }
+  bindSocial();
+}
+function bindSocial(){
+  const pane = $('spane');
+  pane.querySelectorAll('[data-add]').forEach(b=>b.onclick = ()=>addFriend(b.dataset.add, b.dataset.name));
+  pane.querySelectorAll('[data-chal]').forEach(b=>b.onclick = ()=>challenge(b.dataset.chal, b.dataset.name));
+  pane.querySelectorAll('[data-acc]').forEach(b=>b.onclick = ()=>acceptFriend(b.dataset.acc, b.dataset.name));
+  pane.querySelectorAll('[data-rej]').forEach(b=>b.onclick = ()=>fbDb.ref(`friendReq/${myUid()}/${b.dataset.rej}`).remove());
+}
+
+function sendChat(){
+  const el = $('chatIn'); const t = (el.value||'').trim();
+  if(!t) return;
+  fbDb.ref('chat/world').push({uid: myUid(), name: myDisplayName(), text: t.slice(0,200), t: SV()});
+  el.value = '';
+}
+function addFriend(id, name){
+  fbDb.ref(`friendReq/${id}/${myUid()}`).set({name: myDisplayName(), t: SV()});
+  toast(`ส่งคำขอเป็นเพื่อนถึง ${name} แล้ว`);
+}
+function acceptFriend(id, name){
+  const me = myUid();
+  fbDb.ref(`friends/${me}/${id}`).set({name});
+  fbDb.ref(`friends/${id}/${me}`).set({name: myDisplayName()});
+  fbDb.ref(`friendReq/${me}/${id}`).remove();
+  toast(`เป็นเพื่อนกับ ${name} แล้ว`);
+}
+function challenge(id, name){
+  if(id===myUid()) return;
+  fbDb.ref(`challenge/${id}/${myUid()}`).set({name: myDisplayName(), t: SV()});
+  toast(`ส่งคำท้าถึง ${name} แล้ว รอการตอบรับ`);
+}
+function shownChallenge(){ return [shownCh, chMap[shownCh] ? chMap[shownCh].name : '']; }
+function showChallenge(){
+  const ids = Object.keys(chMap);
+  if(!ids.length){ $('chOv').classList.add('hidden'); shownCh = null; return; }
+  const id = ids[0];
+  if(shownCh===id) return;
+  shownCh = id;
+  $('chText').innerHTML = `<b>${esc(chMap[id].name)}</b> ท้าสู้คุณ!`;
+  $('chOv').classList.remove('hidden');
+}
+function respond(from, name, accept){
+  const me = myUid();
+  if(accept){
+    const mref = fbDb.ref('matches').push();
+    mref.set({p1:{uid:from, name}, p2:{uid:me, name:myDisplayName()}, status:'created', t: SV()});
+    fbDb.ref(`challengeReply/${from}/${me}`).set({status:'accepted', matchId: mref.key, by: myDisplayName()});
+  } else {
+    fbDb.ref(`challengeReply/${from}/${me}`).set({status:'declined'});
+  }
+  fbDb.ref(`challenge/${me}/${from}`).remove();
+  $('chOv').classList.add('hidden'); shownCh = null;
+  if(accept) showMatchNotice(name, 'คุณตอบรับคำท้าแล้ว');
+}
+function handleReply(from, r){
+  fbDb.ref(`challengeReply/${myUid()}/${from}`).remove();
+  if(r.status==='accepted'){
+    const name = (friendsMap[from] && friendsMap[from].name) || r.by || 'ฝ่ายตรงข้าม';
+    showMatchNotice(name, 'คู่แข่งตอบรับคำท้าแล้ว');
+  } else {
+    toast('คำท้าถูกปฏิเสธ');
+  }
+}
+function showMatchNotice(name, reason){
+  $('mNoticeText').innerHTML = `${reason}<br>กำลังเข้าแข่งกับ <b>${esc(name)}</b>`;
+  $('mNotice').classList.remove('hidden');
+}
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// ---------- Firebase (online) ----------
+// ใช้ SDK แบบ CDN ของ Firebase เวอร์ชันเดียวกับ npm (ไม่ต้องติดตั้งอะไรเพิ่มในไฟล์นี้)
+// Analytics ไม่ได้ใส่ เพราะเกมยังไม่ต้องการ
+const FB_CONFIG = {
+  apiKey: "AIzaSyBmK4WhlUdD4H_e_MnEYqaNWS3WgxpjJyE",
+  authDomain: "primocard-anime.firebaseapp.com",
+  databaseURL: "https://primocard-anime-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "primocard-anime",
+  storageBucket: "primocard-anime.firebasestorage.app",
+  messagingSenderId: "52920108286",
+  appId: "1:52920108286:web:38e8661c8b9cc02b19d1af"
+};
+let fbUser = null, fbDb = null;
+function setNet(t){ const el = document.getElementById('netLbl'); if(el) el.textContent = t; }
+function initFirebase(){
+  if(typeof firebase === 'undefined'){ setNet('ออฟไลน์ (โหลด Firebase ไม่ได้)'); return; }
+  try{
+    firebase.initializeApp(FB_CONFIG);
+    fbDb = firebase.database();
+    firebase.auth().signInAnonymously()
+      .then(c=>{ fbUser = c.user; setNet('ออนไลน์แล้ว'); startSocial(); })
+      .catch(e=>setNet('เข้าสู่ระบบไม่สำเร็จ: ' + e.code));
+  }catch(e){ setNet('ตั้งค่า Firebase ไม่ถูกต้อง'); }
+}
+
+// 12 การ์ด (ยังไม่มีความสามารถพิเศษ)
+const CARDS = [
+  {n:'Kim chul',c:1,p:1,ab:'kimChul',e:'<img class="art" src="img/kim-chul.png" alt="">'},
+  {n:'Yoo Jinho',c:1,p:2,ab:'yooReveal',e:'<img class="art" src="img/yoo-jinho.png" alt="">'},
+  {n:'Sung Jinwoo Rank E',c:2,p:2,ab:'sjRankE',e:'<img class="backart" src="img/system.png" alt=""><img class="art" src="img/rank-e.png" alt="">'},
+  {n:'Kang taeshik',c:2,p:3,ab:'kangMove',e:'<img class="art" src="img/kang-taeshik.png" alt="">'},
+  {n:'Woo jin chul',c:3,p:4,ab:'wooSilence',e:'<img class="art" src="img/woo-jin-chul.png" alt="">'},
+  {n:'Choi jong in',c:3,p:3,ab:'choiReveal',e:'<img class="art" src="img/choi-jong-in.png" alt="">'},
+  {n:'Naruto',c:3,p:4,e:'<img class="art" src="img/naruto.png" alt="">'},
+  {n:'Monkey D. Luffy',c:4,p:5,e:'<img class="art" src="img/luffy.png" alt="">'},
+  {n:'Cha hae in',c:4,p:6,ab:'chaHaeIn',e:'<img class="art" src="img/cha-hae-in.png" alt="">'},
+  {n:'Liu zhigang',c:5,p:7,ab:'liuLong',e:'<img class="art" src="img/liu-zhigang.png" alt="">'},
+  {n:'Go gunhee',c:6,p:9,ab:'goReveal',e:'<img class="art" src="img/go-gunhee.png" alt="">'},
+  {n:'Igris',c:6,p:10,ab:'igrisReveal',e:'<img class="art" src="img/igris.png" alt="">'}
+];
+const SYS_CARD = {n:'Sung Jinwoo System', c:3, p:5, e:'<img class="art" src="img/system.png" alt="">'};
+const DECK_SIZE = 12, DECK_MIN = 12, OWNED = new Set([0,1,2,3,4,5,6,7,8,9,10,11]), MAX_TURN = 6, LANE_CAP = 4, HAND_CAP = 6, MAX_DECKS = 6;
+let decks = [{name:'เด็คทดสอบ', cards:[0,1,2,3,4,5,6,7,8,9,10,11]}, {name:'สำรับใหม่', cards:[]}];
+let selDeck = 0, S = null, uid = 0;
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const REG = {};
+const mkCard = t => { const c = {...t, id:++uid}; REG[c.id] = c; return c; };
+
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),1400);
+}
+function show(screen){
+  ['menu','coll','deck','shop','match','social','game'].forEach(s=>$(s).classList.toggle('hidden', s!==screen));
+  if(screen==='menu') pickMenuCards();
+  if(screen==='coll') renderColl();
+  if(screen==='social') renderSocial();
+  if(screen==='deck') renderDeck();
+}
+document.addEventListener('click', e=>{
+  const t = e.target.closest('[data-toast],[data-go]');
+  if(!t) return;
+  if(t.dataset.toast) toast(t.dataset.toast);
+  if(t.dataset.go) show(t.dataset.go);
+});
+
+/* ---------- collection ---------- */
+function renderColl(){
+  $('collCount').textContent = `${OWNED.size}/${CARDS.length} ใบ`;
+  $('collGrid').innerHTML = CARDS.map((c,i)=>{
+    const own = OWNED.has(i);
+    return `<div class="card viewable ${own?'':'locked'}" data-ci="${i}" aria-label="${c.n}${own?'':' (ยังไม่มี)'}">
+      <span class="badge c">${c.c}</span><span class="badge p">${c.p}</span>
+      <div class="emo">${c.e}</div><div class="nm">${c.n}</div></div>`;
+  }).join('');
+}
+function renderDeck(){
+  const d = decks[selDeck];
+  $('decks').innerHTML = decks.map((dk,i)=>`
+    <button class="dtile ${i===selDeck?'on':''}" data-deck="${i}">
+      <span class="dbox">🃏</span><span>${dk.name}</span>
+    </button>`).join('') +
+    (decks.length<MAX_DECKS ? `<button class="dtile" id="addDeck"><span class="dbox add">+</span><span>สร้างใหม่</span></button>` : '');
+  document.querySelectorAll('[data-deck]').forEach(b=>b.addEventListener('click',()=>{selDeck=+b.dataset.deck;renderDeck();}));
+  const add=$('addDeck'); if(add) add.addEventListener('click',()=>{
+    decks.push({name:'สำรับ '+(decks.length+1), cards:[]}); selDeck=decks.length-1; renderDeck();
+  });
+  $('deckName').innerHTML = `<b>${d.name}</b>`;
+  $('deckCount').textContent = d.cards.length;
+  // top: the deck itself, always 12 slots
+  let slots = '';
+  for(let k=0; k<DECK_SIZE; k++){
+    const ci = d.cards[k];
+    if(ci===undefined){ slots += '<div class="dslot empty">+</div>'; continue; }
+    const c = CARDS[ci], art = c.e.includes('class="art"');
+    slots += `<div class="dslot ${art?'hasart':''}" data-rm="${k}" data-ci="${ci}">${art ? c.e : `<div class="ds-emo">${c.e}</div><div class="ds-nm">${c.n}</div>`}<span class="badge c">${c.c}</span><span class="badge p">${c.p}</span></div>`;
+  }
+  $('strip').innerHTML = slots;
+  // bottom: owned cards to pick from
+  $('grid').innerHTML = CARDS.map((c,i)=>{
+    if(!OWNED.has(i)) return '';
+    const inDeck = d.cards.includes(i);
+    return `<div class="ocell">
+      <div class="card viewable ${inDeck?'inDeck':''}" data-ci="${i}" aria-label="${c.n}">
+        <span class="badge c">${c.c}</span><span class="badge p">${c.p}</span>
+        <div class="emo">${c.e}</div><div class="nm">${c.n}</div>
+        ${inDeck?'<span class="cnt">✓</span>':''}
+      </div>
+      <span class="grip" data-add="${i}" data-ci="${i}">⋮⋮ ลาก</span>
+    </div>`;
+  }).join('');
+  bindDeck(d);
+}
+
+/* ---------- matchmaking ---------- */
+let matchT = [];
+function startMatch(){
+  show('match');
+  $('mDeckName').textContent = decks[selDeck].name;
+  $('mStatus').textContent = 'กำลังจับคู่แมตช์...';
+  $('mFind').textContent = 'กำลังค้นหาฝ่ายตรงข้าม...';
+  $('mFind').classList.remove('hidden');
+  $('oppBox').classList.add('hidden');
+  const oppName = `[${100 + (Math.random()*900|0)}] ผู้ท้าชิง`;
+  curOpp = oppName;
+  matchT.forEach(clearTimeout); matchT = [];
+  matchT.push(setTimeout(()=>{
+    $('mFind').classList.add('hidden');
+    $('oppName').textContent = oppName;
+    $('oppBox').classList.remove('hidden');
+    $('mStatus').textContent = 'พบฝ่ายตรงข้ามแล้ว';
+  }, 2500));
+  matchT.push(setTimeout(()=>{
+    playDeck = shuffle(decks[selDeck].cards.map(ci=>mkCard(CARDS[ci])));
+    newGame();
+  }, 4500));
+}
+$('cancelMatch').addEventListener('click', ()=>{
+  matchT.forEach(clearTimeout); matchT = [];
+  show('menu');
+});
+
+/* ---------- game ---------- */
+let playDeck = null;
+const makeBotDeck = () => shuffle(Array.from({length:12}, () => mkCard(CARDS[Math.random()*CARDS.length|0])));
+
+$('playBtn').addEventListener('click', ()=>{
+  if(decks[selDeck].cards.length < DECK_MIN){
+    toast('สำรับต้องมี 12 ใบก่อนเล่น'); show('deck'); return;
+  }
+  startMatch();
+});
+$('deckOpen').addEventListener('click',()=>show('deck'));
+
+const LANES = 3;
+function newGame(){
+  S = {turn:1, spent:0, sel:null, pDeck:[...playDeck], bDeck:makeBotDeck(),
+       stake:1, evts:[], turnActions:[], bonusP:0, bonusB:0, nextP:0, nextB:0, pend:[], pHand:[], bHand:[], lanes:Array.from({length:LANES},()=>({p:[],b:[]})), done:false};
+  S.locs = pickLocs();
+  for(let i=0;i<3;i++){ draw('p'); draw('b'); }
+  revealLoc(0);
+  show('game'); render();
+}
+function draw(who){
+  const deck = who==='p'?S.pDeck:S.bDeck, hand = who==='p'?S.pHand:S.bHand;
+  if(deck.length && hand.length<HAND_CAP) hand.push(deck.pop());
+}
+const energyLeft = () => S.turn + S.bonusP - S.spent;
+const lanePow = (lane, who) => lane[who].reduce((s,c)=>s+c.p,0);
+
+function place(i){
+  if(S.sel===null || S.done) return;
+  if(S.locs[i].revealed && S.locs[i].t==='noplay'){ toast('พื้นที่นี้ห้ามลงการ์ด'); return; }
+  const card = S.pHand[S.sel], lane = S.lanes[i];
+  if(card.c > energyLeft()){ toast('พลังงานไม่พอ'); return; }
+  if(lane.p.length>=LANE_CAP){ toast('เลนนี้เต็มแล้ว'); return; }
+  const hIdx = S.sel;
+  card.justPlayed = true; lane.p.push(card); S.pHand.splice(S.sel,1);
+  S.turnActions.push({type:'place', card, li:i, hIdx});
+  S.spent += card.c; S.sel = null; render();
+}
+function botTurn(){
+  let avail = S.turn + S.bonusB;
+  for(const card of S.bHand.slice().sort((a,b)=>b.p-a.p)){
+    if(card.c > avail) continue;
+    const open = S.lanes.map((_,i)=>i).filter(i=>!(S.locs[i].revealed && S.locs[i].t==='noplay') && S.lanes[i].b.length<LANE_CAP);
+    if(!open.length) break;
+    open.sort((a,b)=>(lanePow(S.lanes[a],'b')-lanePow(S.lanes[a],'p'))-(lanePow(S.lanes[b],'b')-lanePow(S.lanes[b],'p')));
+    const pick = Math.random()<0.6 ? open[0] : open[Math.random()*open.length|0];
+    card.justPlayed = true;
+    S.lanes[pick].b.push(card);
+    S.bHand.splice(S.bHand.indexOf(card),1);
+    avail -= card.c;
+  }
+}
+function endTurn(){
+  if(S.done) return;
+  S.turnActions = []; S.sel = null; botSnap(); botTurn(); chaHaeInCheck(); revealAbilities();
+  if(S.turn===3) S.locs.forEach((L,i)=>{ if(L.t==='destroy'){
+    const kill = (arr, side, li) => arr.flatMap(c=>{
+      if(c.ab==='sjRankE' && !silenced(c, side, li)){ S.evts.push(`${c.n} ถูกทำลาย → แทนที่ด้วย ${SYS_CARD.n}`); return [mkCard(SYS_CARD)]; }
+      return [];
+    });
+    S.lanes[i].p = kill(S.lanes[i].p, 'p', i); S.lanes[i].b = kill(S.lanes[i].b, 'b', i);
+    toast(`ทำลายการ์ดใน${L.n}`);
+  } });
+  if(S.turn >= MAX_TURN){ finish(); return; }
+  S.turn++; S.spent = 0; S.bonusP = S.nextP; S.bonusB = S.nextB; S.nextP = 0; S.nextB = 0; draw('p'); draw('b'); S.pHand.concat(S.bHand).forEach(c=>c.cut=false); S.evts=[...S.pend]; S.pend=[]; if(S.turn<=3) revealLoc(S.turn-1); render();
+}
+const LOC_POOL = [
+  {n:'ป่าเงา', t:'power', d:'เมื่อเปิดเผย: การ์ดสุ่ม 1 ใบบนกระดาน +2 พลัง'},
+  {n:'หอคอยน้ำแข็ง', t:'energy', d:'เมื่อเปิดเผย: ลด Cost ของการ์ดในมือทั้งสองฝ่ายสุ่ม 1 ใบ ลง 1'},
+  {n:'ลานสายฟ้า', t:'noplay', d:'ห้ามลงการ์ดในพื้นที่นี้'},
+  {n:'คลังเก่า', t:'destroy', d:'หลังจบเทิร์น 3 ทำลายการ์ดทั้งหมดในพื้นที่นี้'},
+  {n:'ท่าเรือหมอก', t:'randplay', d:'เมื่อเปิดเผย: สุ่มลงการ์ดจากมือทั้งสองฝ่าย 1 ใบในพื้นที่นี้'}
+];
+function pickLocs(){ return shuffle(LOC_POOL.slice()).slice(0,3).map(l=>({...l, revealed:false})); }
+function revealLoc(i){
+  const L = S.locs[i]; L.revealed = true;
+  toast(`เปิดเผยพื้นที่: ${L.n}`);
+  const pickOf = arr => arr[Math.random()*arr.length|0];
+  if(L.t==='power'){
+    const all = S.lanes.flatMap(l=>[...l.p, ...l.b]);
+    if(all.length){ const c = pickOf(all); c.p += 2; S.evts.push(`${L.n}: ${c.n} +2 Power`); }
+    else S.evts.push(`${L.n}: ยังไม่มีการ์ดบนกระดาน`);
+  } else if(L.t==='energy'){
+    for(const [who, hand] of [['คุณ', S.pHand], ['คู่แข่ง', S.bHand]]){
+      const cand = hand.filter(c=>c.c>0);
+      if(!cand.length){ S.evts.push(`${L.n} (${who}): ไม่มีการ์ดที่ลด Cost ได้`); continue; }
+      const c = pickOf(cand), before = c.c;
+      c.c = before - 1; c.cut = true;
+      S.evts.push(`${L.n} (${who}): ${c.n} Cost ${before} → ${c.c}`);
+    }
+  } else if(L.t==='randplay'){
+    const lane = S.lanes[i];
+    if(S.pHand.length && lane.p.length<LANE_CAP){
+      const c = S.pHand.splice(Math.random()*S.pHand.length|0, 1)[0]; lane.p.push(c);
+      S.evts.push(`${L.n}: ลง ${c.n} ของคุณ`);
+    }
+    if(S.bHand.length && lane.b.length<LANE_CAP){
+      const c = S.bHand.splice(Math.random()*S.bHand.length|0, 1)[0]; lane.b.push(c);
+      S.evts.push(`${L.n}: คู่แข่งลง ${c.n}`);
+    }
+  } else if(L.t==='noplay'){
+    S.evts.push(`${L.n}: ห้ามลงการ์ด`);
+  } else if(L.t==='destroy'){
+    S.evts.push(`${L.n}: หลังเทิร์น 3 จะทำลายการ์ดทั้งหมด`);
+  }
+}
+let curOpp = 'ฝ่ายตรงข้าม';
+let cubes = 10;
+const RANK_STEP = 6, MAX_RANK = 100, MAX_CUBES = (MAX_RANK-1)*RANK_STEP; // 594 = แรงค์ 100
+const rankNow = () => Math.min(MAX_RANK, Math.floor(cubes/RANK_STEP)+1);
+const rankText = () => `แรงค์ ${rankNow()} · ${cubes>=MAX_CUBES ? 'สูงสุด' : (cubes%RANK_STEP)+'/'+RANK_STEP+' Cube'}`;
+const gainCubes = n => { cubes = Math.min(MAX_CUBES, cubes+n); };
+const loseCubes = n => { const x = Math.min(n, cubes); cubes -= x; return x; };
+const retreatCost = () => Math.min(Math.max(1, Math.ceil(S.stake/2)), cubes);
+// ระยะยาว (Cha hae in): การ์ดของอีกฝ่ายที่ลงในพื้นที่เดียวกันและมีพลังน้อยกว่า จะถูกย้ายไปพื้นที่อื่น
+// ระยะยาว (Woo jin chul): ความสามารถของการ์ดฝ่ายตรงข้ามที่มี Cost 1-3 ไม่แสดงผล
+// side = ฝั่งเจ้าของการ์ด (p หรือ b), li = พื้นที่ที่การ์ดอยู่
+function silenced(c, side, li){
+  const enemy = side==='p' ? 'b' : 'p';
+  return S.lanes[li][enemy].some(x=>x.ab==='wooSilence') && c.c>=1 && c.c<=3;
+}
+function chaHaeInCheck(){
+  S.lanes.forEach((l,li)=>{
+    ['p','b'].forEach(side=>{
+      const opp = side==='p' ? 'b' : 'p';
+      const cha = l[side].find(c=>c.ab==='chaHaeIn' && !silenced(c, side, li));
+      if(!cha) return;
+      l[opp].filter(c=>c.justPlayed && c.p < cha.p).forEach(c=>{
+        const targets = S.lanes.map((_,j)=>j).filter(j=>
+          j!==li && S.lanes[j][opp].length<LANE_CAP && !(S.locs[j].revealed && S.locs[j].t==='noplay'));
+        if(!targets.length) return;
+        const j = targets[Math.random()*targets.length|0];
+        l[opp].splice(l[opp].indexOf(c), 1);
+        S.lanes[j][opp].push(c);
+        (S.pend = S.pend || []).push(`${cha.n}: ย้าย ${c.n} ไปอีกพื้นที่`);
+      });
+    });
+  });
+}
+// ทำลายการ์ดหนึ่งใบในพื้นที่ li ของฝั่ง side (ใช้ได้ทั้งเจ้าของการ์ดหรือฝ่ายตรงข้าม)
+// ถ้าเป็น Sung Jinwoo Rank E ที่ไม่ถูกปิด จะถูกแทนที่ด้วย Sung Jinwoo System ในตำแหน่งเดิม
+function destroyAt(li, side, card){
+  const arr = S.lanes[li][side];
+  const idx = arr.indexOf(card);
+  if(idx < 0) return;
+  arr.splice(idx, 1);
+  if(card.ab==='sjRankE' && !silenced(card, side, li)){
+    arr.splice(idx, 0, mkCard(SYS_CARD));
+    (S.pend = S.pend || []).push(`${card.n} ถูกทำลาย → แทนที่ด้วย ${SYS_CARD.n}`);
+  }
+}
+// เผยการ์ด (Go gunhee): ทำลายการ์ดฝ่ายตรงข้าม 1 ใบในพื้นที่เดียวกัน ที่มีพลังน้อยกว่า (สุ่มถ้ามีหลายใบ)
+function goDestroy(li, side, go){
+  const enemy = side==='p' ? 'b' : 'p';
+  const cands = S.lanes[li][enemy].filter(x=>x.p < go.p);
+  if(!cands.length){ (S.pend = S.pend || []).push(`${go.n}: ไม่มีการ์ดที่พลังน้อยกว่าให้ทำลาย`); return; }
+  const target = cands[Math.random()*cands.length|0];
+  destroyAt(li, enemy, target);
+  (S.pend = S.pend || []).push(`${go.n}: ทำลาย ${target.n}`);
+}
+// เผยการ์ด (Igris): ทำลายการ์ดแถวหน้าของอีกฝ่าย 2 ใบ ในพื้นที่เดียวกัน
+// แถวหน้า = ช่องที่ลงก่อนในพื้นที่นั้น (สุ่มถ้ามีมากกว่า 2 ใบ)
+function igrisDestroy(li, side, igris){
+  const enemy = side==='p' ? 'b' : 'p';
+  const front = S.lanes[li][enemy].slice(0,2);
+  if(!front.length){ (S.pend = S.pend || []).push(`${igris.n}: ไม่มีการ์ดแถวหน้าให้ทำลายในพื้นที่นี้`); return; }
+  shuffle(front).slice(0,2).forEach(c=>{
+    destroyAt(li, enemy, c);
+    (S.pend = S.pend || []).push(`${igris.n}: ทำลาย ${c.n}`);
+  });
+}
+function revealAbilities(){
+  S.lanes.forEach((l,li)=>{
+    l.p.forEach(c=>{ if(c.justPlayed && c.ab==='yooReveal' && !silenced(c,'p',li)){ S.nextP += 1; S.pend.push(`${c.n}: เทิร์นถัดไปคุณได้ Energy +1`); } });
+    l.b.forEach(c=>{ if(c.justPlayed && c.ab==='yooReveal' && !silenced(c,'b',li)){ S.nextB += 1; S.pend.push(`${c.n} (คู่แข่ง): เทิร์นถัดไปได้ Energy +1`); } });
+  });
+  // เผยการ์ด (Choi jong in): ลดพลังการ์ดอีกฝ่ายทุกใบบนกระดาน -1 (ข้ามการ์ดที่ไม่สามารถลดพลังได้)
+  const reduceOpp = (side, name)=>{
+    let n = 0;
+    S.lanes.forEach(l=>l[side].forEach(c=>{ if(c.ab==='kimChul') return; c.p -= 1; n++; }));
+    (S.pend = S.pend || []).push(`${name}: ลดพลังการ์ดอีกฝ่าย -1 (${n} ใบ)`);
+  };
+  S.lanes.forEach((l,li)=>{
+    l.p.forEach(c=>{ if(c.justPlayed && c.ab==='choiReveal' && !silenced(c,'p',li)) reduceOpp('b', c.n); });
+    l.b.forEach(c=>{ if(c.justPlayed && c.ab==='choiReveal' && !silenced(c,'b',li)) reduceOpp('p', c.n); });
+  });
+  S.lanes.forEach((l,li)=>{
+    l.p.forEach(c=>{ if(c.justPlayed && c.ab==='goReveal' && !silenced(c,'p',li)) goDestroy(li,'p',c); });
+    l.b.forEach(c=>{ if(c.justPlayed && c.ab==='goReveal' && !silenced(c,'b',li)) goDestroy(li,'b',c); });
+  });
+  S.lanes.forEach((l,li)=>{
+    [...l.p].forEach(c=>{ if(c.justPlayed && c.ab==='igrisReveal' && !silenced(c,'p',li)) igrisDestroy(li,'p', c); });
+    [...l.b].forEach(c=>{ if(c.justPlayed && c.ab==='igrisReveal' && !silenced(c,'b',li)) igrisDestroy(li,'b', c); });
+  });
+  S.lanes.forEach(l=>[...l.p,...l.b].forEach(c=>{ c.justPlayed = false; }));
+}
+function botSnap(){
+  if(Math.random()<0.2 && S.stake*2 <= cubes){ S.stake*=2; toast(`คู่แข่ง SNAP! เดิมพัน ${S.stake} Cube`); }
+}
+function finish(surrender=false){
+  if(S.done) return;
+  S.done = true;
+  let pw=0, bw=0;
+  S.lanes.forEach(l=>{const p=lanePow(l,'p'), b=lanePow(l,'b'); if(p>b) pw++; else if(b>p) bw++;});
+  let title, text;
+  if(surrender){
+    const c = loseCubes(retreatCost());
+    title = 'ยอมแพ้'; text = `ยอมแพ้และออกจากเกม<br>เสีย ${c} Cube`;
+  } else if(pw>bw){
+    gainCubes(S.stake); title = 'ชนะ!'; text = `ผลลัพธ์คือเราชนะ ${pw} ต่อ ${bw}<br>ได้ ${S.stake} Cube`;
+  } else if(pw<bw){
+    const lost = loseCubes(S.stake); title = 'แพ้'; text = `ผลลัพธ์คือเราแพ้ ${pw} ต่อ ${bw}<br>เสีย ${lost} Cube`;
+  } else {
+    title = 'เสมอ'; text = `ผลลัพธ์คือเสมอ ${pw} ต่อ ${bw}<br>ไม่มีการเปลี่ยนแปลง Cube`;
+  }
+  $('resTitle').textContent = title;
+  $('resText').innerHTML = text;
+  render();
+  setTimeout(()=>$('resultOv').classList.remove('hidden'), 400);
+}
+// ระยะยาว (Liu zhigang): ลดพลังการ์ดอีกฝ่ายทุกใบบนกระดาน -1 ต่อ Liu หนึ่งใบ (ซ้อนกันได้) ทำงานเรียลไทม์
+// c.aura เก็บค่าที่หักไปแล้ว เพื่อให้การลดจากความสามารถอื่นยังซ้อนอยู่บนค่าเดิมได้
+function syncAura(){
+  if(!S) return;
+  const liuOn = side => S.lanes.reduce((n,l,li)=>n + l[side].filter(c=>c.ab==='liuLong' && !silenced(c, side, li)).length, 0);
+  ['p','b'].forEach(side=>{
+    const want = -liuOn(side==='p' ? 'b' : 'p');
+    S.lanes.forEach(l=>l[side].forEach(c=>{
+      const target = c.ab==='kimChul' ? 0 : want;
+      const delta = target - (c.aura||0);
+      if(delta){ c.p += delta; c.aura = target; }
+    }));
+  });
+}
+function render(){
+  syncAura();
+  $('turnLbl').textContent = S.turn;
+  $('oppLbl').textContent = curOpp;
+  $('energy').textContent = energyLeft();
+  $('lanes').innerHTML = S.lanes.map((lane,i)=>{
+    const L = S.locs[i];
+    const pp=lanePow(lane,'p'), bp=lanePow(lane,'b');
+    const blocked = L.revealed && L.t==='noplay';
+    const target = S.sel!==null && !S.done && !blocked && lane.p.length<LANE_CAP;
+    const cell = (c,bot,label)=> c
+      ? `<div class="mini2 viewable ${bot?'bot':''}" data-cid="${c.id}"><span class="ce">${c.e}</span><small>${c.n}</small><span class="pw">${c.p}</span></div>`
+      : `<div class="slot">${label}</div>`;
+    const myZone = [0,1,2,3].map(k=>cell(lane.p[k], false, k<2?'แถวหน้า':'แถวหลัง')).join('');
+    const oppZone = [2,3,0,1].map(k=>cell(lane.b[k], true, k<2?'แถวหน้า':'แถวหลัง')).join('');
+    const topCls = bp>pp?'win':(bp<pp?'lose':'');
+    const botCls = pp>bp?'win':(pp<bp?'lose':'');
+    return `<div class="col">
+      <div class="zone grid2 opp">${oppZone}</div>
+      <div class="tot-row"><span class="tot ${topCls}" title="คู่แข่ง">${bp}</span></div>
+      <div class="locCard">
+        <div class="lname">${L.revealed?L.n:'???'}</div>
+        <div class="ldesc">${L.revealed?L.d:`เปิดเผยในเทิร์น ${i+1}`}</div>
+      </div>
+      <div class="tot-row"><span class="tot ${botCls}" title="เรา">${pp}</span></div>
+      <div class="zone grid2 me ${target?'target':''} ${blocked?'blocked':''}" ${S.done||blocked?'':`data-lane="${i}"`}>${myZone}</div>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-lane]').forEach(el=>el.addEventListener('click',()=>place(+el.dataset.lane)));
+  $('hand').innerHTML = S.pHand.map((c,i)=>{
+    const dis = c.c > energyLeft() || S.done;
+    return `<button class="hcard ${S.sel===i?'sel':''} ${dis?'dis':''} ${c.cut?'cut':''}" data-i="${i}" data-cid="${c.id}">
+      <span class="badge c">${c.c}</span><span class="badge p">${c.p}</span>
+      <div class="emo">${c.e}</div><div class="nm">${c.n}</div></button>`;
+  }).join('');
+  bindHand();
+  bindBoard();
+  $('hint').textContent = S.done ? '' : 'ลากการ์ดจากมือไปวางที่ช่องด้านล่างของเรา';
+  $('endBtn').innerHTML = `จบเทิร์น<small>${S.turn}/${MAX_TURN}</small>`;
+  $('endBtn').disabled = S.done;
+  $('surrBtn').disabled = S.done;
+  $('evt').innerHTML = S.evts.map(t=>`<div>${t}</div>`).join('');
+  $('surrBtn').innerHTML = `ยอมแพ้<small>เสีย ${retreatCost()} Cube</small>`;
+  $('stakeLbl').innerHTML = `เดิมพัน <b>${S.stake}</b> Cube · ${rankText()}`;
+  $('snapBtn').innerHTML = `SNAP<small>→ ${S.stake*2} Cube</small>`;
+  $('snapBtn').disabled = S.done || cubes < S.stake*2;
+  $('undoBtn').disabled = S.done || !S.turnActions.length;
+}
+
+
+/* ---------- card preview (tap) and drag helper ---------- */
+const ABILITY = {
+  sjRankE: 'เมื่อถูกทำลาย: แทนที่การ์ดใบนี้ด้วย Sung Jinwoo System',
+  yooReveal: 'เผยการ์ด: ในเทิร์นถัดไป ได้รับ Energy +1',
+  kimChul: 'ระยะยาว: ไม่สามารถลดพลังการ์ดใบนี้ได้',
+  chaHaeIn: 'ระยะยาว: เมื่ออีกฝ่ายลงการ์ดที่มีพลังน้อยกว่าในพื้นที่นี้ จะย้ายไปยังพื้นที่อื่น',
+  choiReveal: 'เผยการ์ด: ลดพลังของการ์ดอีกฝ่าย -1 ทุกใบ',
+  liuLong: 'ระยะยาว: ลดพลังของการ์ดอีกฝ่าย -1 ทุกใบ ทุกพื้นที่',
+  wooSilence: 'ระยะยาว: ความสามารถของการ์ดฝ่ายตรงข้ามในพื้นที่นี้ ที่มี Cost 1 ถึง 3 จะไม่แสดงผล',
+  goReveal: 'เผยการ์ด: ทำลายการ์ดฝ่ายตรงข้าม 1 ใบ ในพื้นที่นี้ ที่มีพลังต่อสู้น้อยกว่า',
+  igrisReveal: 'เผยการ์ด: ทำลายการ์ดแถวหน้าของอีกฝ่าย 2 ใบ ในพื้นที่นี้',
+  kangMove: 'เคลื่อนที่: สามารถย้ายไปยังพื้นที่อื่นได้ 1 ครั้งต่อเกม'
+};
+function showPreview(card){
+  const hasArt = card.e.includes('class="art"');
+  const face = hasArt ? card.e : `<div class="pv-emo">${card.e}</div>`;
+  const ab = ABILITY[card.ab];
+  $('pvBox').innerHTML = `
+    <div class="pv-card ${hasArt?'hasart':''}">${face}
+      <span class="badge c">${card.c}</span><span class="badge p">${card.p}</span>
+    </div>
+    <div class="pv-text">
+      <b>${card.n}</b>
+      ${ab ? `<div class="ab">${ab}</div>` : `<div class="none">ยังไม่มีความสามารถ</div>`}
+    </div>`;
+  $('pv').classList.remove('hidden');
+}
+// หน้าหลัก: สุ่มโชว์เฉพาะการ์ดที่มีในเกม (OWNED) 1 ใบตรงกลาง และอีก 2 ใบด้านข้าง
+function pickMenuCards(){
+  $('lvlLine').textContent = rankText();
+  $('collNum').textContent = `${OWNED.size}/${CARDS.length}`;
+  const pool = shuffle(CARDS.map((c,i)=>i).filter(i=>OWNED.has(i)));
+  if(!pool.length) return;
+  const pick = k => pool[k % pool.length];
+  // การ์ดใหญ่ตรงกลาง
+  const hIdx = pick(0), hc = CARDS[hIdx], hasArt = hc.e.includes('class="art"');
+  const hero = $('heroCard');
+  hero.className = `hero-card viewable ${hasArt?'hasart':''}`;
+  hero.dataset.ci = hIdx;
+  hero.innerHTML = `<span class="badge c">${hc.c}</span><span class="badge p">${hc.p}</span>` +
+    (hasArt ? hc.e : `<div class="emo">${hc.e}</div><div><div class="nm">${hc.n}</div><div class="sub">การ์ดแนะนำ</div></div>`);
+  // วงกลม 2 จุด: ซ้ายบนและขวาล่างของการ์ดใหญ่
+  [['sideL', pick(1)], ['sideR', pick(2)]].forEach(([id, idx])=>{
+    const el = $(id), c = CARDS[idx];
+    el.dataset.ci = idx;
+    el.innerHTML = c.e;
+  });
+  // การ์ดเล็ก 2 ใบ: ขวาบนและซ้ายล่างของการ์ดใหญ่ (มี Cost และ Power)
+  [['miniTR', pick(3)], ['miniBL', pick(4)]].forEach(([id, idx])=>{
+    const el = $(id), c = CARDS[idx];
+    el.dataset.ci = idx;
+    el.innerHTML = (c.e.includes('class="art"') ? c.e : `<div class="emo">${c.e}</div>`) +
+      `<span class="badge c">${c.c}</span><span class="badge p">${c.p}</span>`;
+  });
+  ['heroCard','sideL','sideR','miniTR','miniBL'].forEach((id,k)=>{
+    const el = $(id);
+    el.classList.remove('enter'); void el.offsetWidth;
+    setTimeout(()=>el.classList.add('enter'), k*90);
+    setTimeout(()=>el.classList.remove('enter'), k*90+520);
+  });
+}
+function hidePreview(){ $('pv').classList.add('hidden'); }
+$('pv').addEventListener('click', hidePreview);
+
+// tap = onTap, drag (moved more than 8px) = onDrop at the release point
+let suppressClick = false;
+function makeDraggable(el, opts){
+  el.style.touchAction = 'none';
+  el.addEventListener('pointerdown', e=>{
+    const sx = e.clientX, sy = e.clientY;
+    let moved = false, ghost = null;
+    const move = ev=>{
+      if(!moved && Math.hypot(ev.clientX-sx, ev.clientY-sy) > 8){
+        moved = true;
+        document.body.classList.add('dragging');
+        ghost = document.createElement('div');
+        ghost.className = 'ghost';
+        ghost.innerHTML = `<div class="gface">${opts.card.e}</div>`;
+        document.body.appendChild(ghost);
+      }
+      if(ghost){ ghost.style.left = ev.clientX+'px'; ghost.style.top = ev.clientY+'px'; }
+    };
+    const clean = ()=>{
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', cancel);
+      if(ghost) ghost.remove();
+      document.body.classList.remove('dragging');
+    };
+    const up = ev=>{
+      clean();
+      if(moved){ suppressClick = true; setTimeout(()=>{ suppressClick = false; }, 150); opts.onDrop(ev.clientX, ev.clientY); }
+      else opts.onTap();
+    };
+    const cancel = ()=> clean();
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', cancel);
+  });
+}
+// single tap on a card that is not draggable (board cards, collection)
+document.addEventListener('click', e=>{
+  const el = e.target.closest('.viewable');
+  if(!el || suppressClick) return;
+  const card = el.dataset.cid ? REG[el.dataset.cid] : CARDS[+el.dataset.ci];
+  if(card) showPreview(card);
+});
+
+function bindDeck(d){
+  // cards already in the deck: drag out of the strip to remove
+  document.querySelectorAll('[data-rm]').forEach(b=>{
+    const k = +b.dataset.rm, ci = +b.dataset.ci;
+    makeDraggable(b, {card:CARDS[ci], onTap:()=>showPreview(CARDS[ci]), onDrop:(x,y)=>{
+      const z = document.elementFromPoint(x,y);
+      if(z && z.closest('#strip')) return;
+      d.cards.splice(k,1); renderDeck();
+    }});
+  });
+  // owned cards: drag into the strip to add
+  document.querySelectorAll('[data-add]').forEach(b=>{
+    const ci = +b.dataset.add;
+    makeDraggable(b, {card:CARDS[ci], onTap:()=>showPreview(CARDS[ci]), onDrop:(x,y)=>{
+      const z = document.elementFromPoint(x,y);
+      if(!(z && z.closest('#strip'))) return;
+      if(d.cards.includes(ci)){ toast('การ์ดใบนี้อยู่ในสำรับแล้ว (ใส่ได้ใบละ 1)'); return; }
+      if(d.cards.length>=DECK_SIZE){ toast('สำรับเต็มแล้ว (12 ใบ)'); return; }
+      d.cards.push(ci); renderDeck();
+    }});
+  });
+}
+
+// ย้อนการกระทำล่าสุดของเทิร์นนี้ (ลงการ์ด / ย้ายการ์ด) ทีละขั้น จนถึงตอนจบเทิร์น
+function undoLast(){
+  if(S.done) return;
+  const a = S.turnActions.pop();
+  if(!a) return;
+  if(a.type==='place'){
+    const arr = S.lanes[a.li].p;
+    const idx = arr.indexOf(a.card);
+    if(idx>=0) arr.splice(idx, 1);
+    S.spent -= a.card.c;
+    a.card.justPlayed = false;
+    S.pHand.splice(Math.min(a.hIdx, S.pHand.length), 0, a.card);
+  } else if(a.type==='move'){
+    const cur = S.lanes.findIndex(l=>l.p.includes(a.card));
+    if(cur>=0) S.lanes[cur].p.splice(S.lanes[cur].p.indexOf(a.card), 1);
+    S.lanes[a.from].p.push(a.card);
+    a.card.moveUsed = false;
+  }
+  S.sel = null;
+  toast('ย้อนการกระทำแล้ว');
+  render();
+}
+// เคลื่อนที่ (Kang taeshik): ลากการ์ดบนกระดานของเราไปวางในพื้นที่อื่นได้ 1 ครั้งต่อเกม
+function bindBoard(){
+  S.lanes.forEach((l,li)=>{
+    l.p.forEach(c=>{
+      if(c.ab!=='kangMove' || c.moveUsed || silenced(c,'p',li)) return;
+      const el = document.querySelector(`.zone.me [data-cid="${c.id}"]`);
+      if(!el) return;
+      makeDraggable(el, {card:c, onTap:()=>showPreview(c), onDrop:(x,y)=>moveKang(c,x,y)});
+    });
+  });
+}
+function moveKang(c, x, y){
+  if(S.done) return;
+  const z = document.elementFromPoint(x,y);
+  const zone = z && z.closest('[data-lane]');
+  if(!zone) return;
+  const from = S.lanes.findIndex(l=>l.p.includes(c));
+  const to = +zone.dataset.lane;
+  if(from<0 || to===from) return;
+  if(S.lanes[to].p.length >= LANE_CAP){ toast('พื้นที่นั้นเต็มแล้ว'); return; }
+  S.lanes[from].p.splice(S.lanes[from].p.indexOf(c), 1);
+  S.lanes[to].p.push(c);
+  c.moveUsed = true;
+  S.turnActions.push({type:'move', card:c, from, to});
+  toast(`${c.n} ย้ายไปอีกพื้นที่`);
+  render();
+}
+function bindHand(){
+  document.querySelectorAll('.hcard').forEach(b=>{
+    const i = +b.dataset.i;
+    makeDraggable(b, {card:S.pHand[i], onTap:()=>showPreview(S.pHand[i]), onDrop:(x,y)=>{
+      if(S.done) return;
+      const z = document.elementFromPoint(x,y);
+      const zone = z && z.closest('[data-lane]');
+      if(!zone) return;
+      S.sel = i; place(+zone.dataset.lane); S.sel = null; render();
+    }});
+  });
+}
+$('undoBtn').addEventListener('click', undoLast);
+$('snapBtn').addEventListener('click', ()=>{
+  if(S.done) return;
+  if(cubes < S.stake*2){ toast('Cube ไม่พอ SNAP'); return; }
+  S.stake *= 2;
+  toast(`SNAP! เดิมพันเป็น ${S.stake} Cube`);
+  render();
+});
+$('endBtn').addEventListener('click', endTurn);
+$('surrBtn').addEventListener('click', ()=>finish(true));
+$('againBtn').addEventListener('click', ()=>{ $('resultOv').classList.add('hidden'); playDeck = shuffle(decks[selDeck].cards.map(ci=>mkCard(CARDS[ci]))); newGame(); });
+$('backBtn').addEventListener('click', ()=>{ $('resultOv').classList.add('hidden'); show('menu'); });
+pickMenuCards();
+initFirebase();
+// รูปโปรไฟล์: เลือกรูปจากเครื่องของผู้เล่น (แสดงในหน้าเว็บนี้เท่านั้น ไม่ได้บันทึกไว้)
+$('avatarFile').addEventListener('change', e=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{ const av=$('avatar'); av.style.backgroundImage = `url(${r.result})`; av.textContent = ''; };
+  r.readAsDataURL(f);
+  e.target.value = '';
+});
+</script>
+</body>
+</html>
