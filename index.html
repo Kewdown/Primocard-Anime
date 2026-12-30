@@ -619,6 +619,36 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 #mailOv #mailClose{width:110px!important;height:110px!important;padding:0!important;border-radius:50%!important;font-size:52px!important}
 #skinOv .skin-thumb .backart{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:0}
 #skinOv .skin-thumb .art{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;z-index:2}
+/* ===== แถบความคืบหน้าแรงค์ ===== */
+#menu .rbar{width:560px;height:30px;margin:14px auto 0;border-radius:16px;background:#0b1a28;border:3px solid var(--line);overflow:hidden}
+#menu .rbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fd8ff,#f5b93a);transition:width .5s}
+/* ===== แถบเตือนผู้เล่นหลุดการเชื่อมต่อ ===== */
+#game{position:relative}
+.dcBanner{position:absolute;left:24px;right:24px;top:250px;z-index:20;padding:26px 30px;border-radius:24px;background:rgba(120,18,18,.94);border:4px solid #ffb3b3;color:#fff;font-size:40px;font-weight:800;text-align:center;line-height:1.4;box-shadow:0 0 40px rgba(255,80,80,.5)}
+/* ===== หน้าแมตช์: ย่อช่อง Locations ให้สั้นลง และขยายช่องการ์ดในมือให้เห็นชัด ===== */
+#game .col{grid-template-rows:1fr auto auto auto 1fr}
+#game .locCard{height:auto;min-height:0;padding:22px 10px;border-radius:24px}
+#game .lname{font-size:40px;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2}
+#game .ldesc{font-size:30px;line-height:1.3}
+#game .handWrap{padding:14px 14px 16px;border-width:4px;border-radius:24px;margin-top:14px}
+#game .handWrap .hand{height:420px;gap:14px;padding:12px 4px 0}
+#game .handWrap .hcard{width:240px;height:336px;border-width:6px;border-radius:30px}
+#game .handWrap .hcard .emo{font-size:110px}
+#game .handWrap .hcard .nm{font-size:40px}
+#game .handWrap .hcard .badge{width:64px;height:64px;font-size:34px;border-width:4px}
+#game .handTop .handLbl{font-size:44px}
+#game .handTop .stake{font-size:30px;line-height:1.25}
+#game .locCard{overflow:visible!important}
+#game .locCard{border-radius:0!important}
+#game .handTop .undo{font-size:40px;padding:10px 24px;border-radius:16px}
+#game .gbar{grid-template-columns:1fr 150px 1fr;gap:16px;padding:16px 0 10px}
+#game .surr,#game .endbtn{font-size:48px;padding:30px 10px;border-width:4px;border-radius:24px}
+#game .gorb{width:150px;height:150px;font-size:44px}
+/* ===== เอฟเฟกต์การ์ดโชว์หน้าหลัก: ลอยขึ้นลงชัด หมุนเล็กน้อย และเรืองแสงเต้นเป็นจังหวะ ===== */
+@keyframes fxFloat{0%,100%{translate:0 0;rotate:-2.5deg}50%{translate:0 -64px;rotate:2.5deg}}
+@keyframes fxGlow{0%,100%{box-shadow:0 0 28px 4px rgba(255,79,179,.5)}50%{box-shadow:0 0 86px 20px rgba(255,79,179,.95),0 0 0 4px rgba(255,220,120,.55)}}
+#menu .side-card,#menu .mini-card{animation-name:fxFloat,fxGlow;animation-duration:3.6s,2.4s}
+#menu .hero-card{animation-name:fxFloat,fxGlow;animation-duration:4.2s,2.4s}
 </style>
 </head>
 <body>
@@ -640,7 +670,7 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
       </label>
       <div class="ut-rank ut-collplate" style="left:40.54%;top:70.00%;width:17.57%;height:22.50%"><span>คอลเลกชัน</span><b id="collNum"></b></div>
     </div>
-    <div style="text-align:center;font-size:14px;line-height:20px;margin-top:2px"><b>ผู้เล่น</b> · <span id="lvlLine" style="color:var(--muted);font-size:12px">แรงค์ 1</span></div>
+    <div style="text-align:center;font-size:14px;line-height:20px;margin-top:2px"><b>ผู้เล่น</b> · <span id="lvlLine" style="color:var(--muted);font-size:12px">แรงค์ 1</span></div><div class="rbar"><i id="rbarFill"></i></div>
     <div id="netLbl" style="text-align:center;font-size:11px;color:var(--muted);margin-top:0;cursor:pointer">กำลังเชื่อมต่อ...</div>
 
     <div class="hero">
@@ -784,9 +814,10 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 
   <!-- ============ GAME ============ -->
   <section id="game" class="screen hidden">
+    <div class="dcBanner hidden" id="dcBanner"></div>
     <div class="gtop2">
       <div class="pbox"><div class="pimg">🧙</div><div class="pnm" id="meName">ผู้เล่น</div></div>
-      <div class="cubeD" id="cubeD" title="แตะเพื่อ SNAP"><div class="cubeIn"><small>จำนวน</small><b id="cubeCnt">0</b><small>Cube</small></div></div>
+      <div class="cubeD" id="cubeD" title="แตะเพื่อ SNAP"><div class="cubeIn"><small>ได้รับ</small><b id="cubeCnt">0</b><small>Cube</small></div></div>
       <div class="pbox"><div class="pimg">🤖</div><div class="pnm" id="oppLbl">ฝ่ายตรงข้าม</div></div>
     </div>
     <div class="lanes" id="lanes"></div>
@@ -1125,7 +1156,7 @@ $('deckOpen').addEventListener('click',()=>show('deck'));
 const LANES = 3;
 function newGame(){
   S = {turn:1, spent:0, spentB:0, sel:null, pDeck:[...playDeck], bDeck:makeBotDeck(),
-       stake:1, evts:[], turnActions:[], bonusP:0, bonusB:0, nextP:0, nextB:0, pend:[], pHand:[], bHand:[], lanes:Array.from({length:LANES},()=>({p:[],b:[]})), done:false};
+       stake:1, snapUsedP:false, snapUsedB:false, evts:[], turnActions:[], bonusP:0, bonusB:0, nextP:0, nextB:0, pend:[], pHand:[], bHand:[], lanes:Array.from({length:LANES},()=>({p:[],b:[]})), done:false};
   S.locs = pickLocs();
   for(let i=0;i<3;i++){ draw('p'); draw('b'); }
   revealLoc(0);
@@ -1296,7 +1327,9 @@ const RANK_STEP = 6, MAX_RANK = 100, MAX_CUBES = (MAX_RANK-1)*RANK_STEP; // 594 
 const rankNow = () => Math.min(MAX_RANK, Math.floor(cubes/RANK_STEP)+1);
 const RANK_TIERS = ['F','E','D','C','B','A','S','SS','SSS','EX'];
 const rankLabel = n => { const r = Math.max(1, n); return 'Rank ' + RANK_TIERS[Math.min(RANK_TIERS.length-1, Math.floor((r-1)/10))] + ' (' + r + ')'; };
-const rankText = () => `${rankLabel(rankNow())} · ${cubes>=MAX_CUBES ? 'สูงสุด' : (cubes%RANK_STEP)+'/'+RANK_STEP+' Cube'}`;
+const rankProg = () => { const maxed = cubes>=MAX_CUBES, into = cubes % RANK_STEP; return { maxed, need: RANK_STEP-into, pct: maxed ? 100 : into/RANK_STEP*100, next: rankNow()+1 }; };
+const rankText = () => { const p = rankProg(); return rankLabel(rankNow()) + (p.maxed ? ' · สูงสุดแล้ว' : ` · อีก ${p.need} Cube ถึง ${rankLabel(p.next)}`); };
+function updRank(){ $('lvlLine').textContent = rankText(); const el = $('rbarFill'); if(el) el.style.width = rankProg().pct + '%'; }
 const gainCubes = n => { const b = cubes; cubes = Math.min(MAX_CUBES, cubes+n); walletDelta(cubes-b); };
 const loseCubes = n => { const x = Math.min(n, cubes); cubes -= x; walletDelta(-x); return x; };
 // มูลค่าเดิมพันจริงของเทิร์นนี้: SNAP ทำให้ x2 และการจบเทิร์นสุดท้าย (เทิร์น 6) คูณ x2 อีกครั้ง
@@ -1405,7 +1438,7 @@ function revealAbilities(){
   S.lanes.forEach(l=>[...l.p,...l.b].forEach(c=>{ c.justPlayed = false; }));
 }
 function botSnap(){
-  if(Math.random()<0.2 && potCube()*2 <= cubes){ S.stake*=2; toast(`คู่แข่ง SNAP! เดิมพัน ${potCube()} Cube`); }
+  if(!S.snapUsedB && Math.random()<0.2 && potCube()*2 <= cubes){ S.stake*=2; S.snapUsedB=true; toast(`คู่แข่ง SNAP! เดิมพัน ${potCube()} Cube`); }
 }
 function finish(surrender=false){
   if(S.done) return;
@@ -1470,7 +1503,7 @@ function render(){
       <div class="zone grid2 me ${target?'target':''} ${blocked?'blocked':''}" ${S.done||blocked?'':`data-lane="${i}"`}>${myZone}</div>
     </div>`;
   }).join('');
-  $('cubeCnt').textContent = cubes;
+  $('cubeCnt').textContent = potCube(); // ตัวเลขนี้คือ Cube ที่จะได้รับเมื่อจบแมตช์ (ไม่ใช่ยอดที่มี)
   $('meName').textContent = myDisplayName();
   $('cubeD').onclick = ()=>{ if(!$('snapBtn').disabled) $('snapBtn').click(); }; // แตะตัวเลข Cube = SNAP (ฟังก์ชันเดียวกับปุ่มเดิม)
   document.querySelectorAll('[data-lane]').forEach(el=>el.addEventListener('click',()=>place(+el.dataset.lane)));
@@ -1488,10 +1521,11 @@ function render(){
   $('surrBtn').disabled = S.done;
   $('evt').innerHTML = S.evts.map(t=>`<div>${t}</div>`).join('');
   $('surrBtn').innerHTML = `ยอมแพ้<small>เสีย ${retreatCost()} Cube</small>`;
-  $('stakeLbl').innerHTML = `เดิมพัน <b>${potCube()}</b> Cube · ${rankText()}`;
+  $('stakeLbl').innerHTML = `เดิมพัน <b>${potCube()}</b> Cube · ${rankLabel(rankNow())} · ${cubes % RANK_STEP}/${RANK_STEP}`;
   const snapPending = !!(OM && !OM.host && OM.snapDraft);
   $('snapBtn').innerHTML = `SNAP<small>${snapPending?'แล้ว':'→ '+(potCube()*2)+' Cube'}</small>`;
-  $('snapBtn').disabled = S.done || !!(OM && OM.submitted) || snapPending || cubes < potCube()*2;
+  const snapUsed = (OM && !OM.host) ? !!OM.snapUsedMe : !!S.snapUsedP;
+  $('snapBtn').disabled = S.done || !!(OM && OM.submitted) || snapPending || snapUsed || cubes < potCube()*2;
   $('undoBtn').disabled = S.done || !S.turnActions.length;
 }
 
@@ -1577,7 +1611,7 @@ function buySkin(ci, id){
 $('skinClose').addEventListener('click', ()=>$('skinOv').classList.add('hidden'));
 // หน้าหลัก: สุ่มโชว์เฉพาะการ์ดที่มีในเกม (OWNED) 1 ใบตรงกลาง และอีก 2 ใบด้านข้าง
 function pickMenuCards(){
-  $('lvlLine').textContent = rankText();
+  updRank();
   $('collNum').textContent = `${OWNED.size}/${CARDS.length}`;
   const pool = shuffle(CARDS.map((c,i)=>i).filter(i=>OWNED.has(i)));
   if(!pool.length) return;
@@ -1748,20 +1782,22 @@ function bindHand(){
 $('undoBtn').addEventListener('click', undoLast);
 $('snapBtn').addEventListener('click', ()=>{
   if(S.done || (OM && OM.submitted)) return;
+  const myUsed = (OM && !OM.host) ? !!OM.snapUsedMe : !!S.snapUsedP;
+  if(myUsed){ toast('SNAP ได้ครั้งเดียวต่อแมตช์'); return; }
   if(cubes < potCube()*2){ toast('Cube ไม่พอ SNAP'); return; }
   if(OM && !OM.host){
     // guest: ส่งเป็นสัญญาณไปกับผลเทิร์น โฮสต์จะคูณเดิมพันตอนคิดผล
     if(OM.snapDraft) return;
-    OM.snapDraft = true; toast('SNAP แล้ว มีผลเมื่อจบเทิร์น'); render(); return;
+    OM.snapDraft = true; OM.snapUsedMe = true; toast('SNAP แล้ว มีผลเมื่อจบเทิร์น'); render(); return;
   }
-  S.stake *= 2;
+  S.stake *= 2; S.snapUsedP = true;
   toast(`SNAP! เดิมพันเป็น ${potCube()} Cube`);
   render();
 });
 $('endBtn').addEventListener('click', endTurn);
 $('surrBtn').addEventListener('click', ()=>{
   if(S.done) return;
-  if(OM) fbDb.ref(`matches/${OM.id}/forfeit`).set(OM.host?'host':'guest');
+  if(OM){ OM.surrendered = true; fbDb.ref(`matches/${OM.id}/forfeit`).set(OM.host?'host':'guest'); }
   finish(true);
 });
 $('againBtn').addEventListener('click', ()=>{
@@ -2063,8 +2099,11 @@ function leaveOnline(){
   joining = false;
   if(OM){
     const b = 'matches/'+OM.id;
-    ['/snap','/turns','/forfeit'].forEach(p=>fbDb.ref(b+p).off());
+    ['/snap','/turns','/forfeit','/hb'].forEach(p=>fbDb.ref(b+p).off());
+    if(OM.hbTimer) clearInterval(OM.hbTimer);
+    if(OM.watchTimer) clearInterval(OM.watchTimer);
     OM = null;
+    hideDc();
   }
   curOpp = 'ฝ่ายตรงข้าม';
 }
@@ -2126,14 +2165,22 @@ function listenMatch(){
   }
   fbDb.ref(base+'/forfeit').on('value', s=>{
     const by = s.val(); if(!by || !OM || OM.forfeited) return;
-    if(by !== (OM.host?'host':'guest')){ OM.forfeited = true; winByForfeit(); }
+    const mine = OM.host?'host':'guest';
+    if(by !== mine){ OM.forfeited = true; winByForfeit(); return; }
+    // อีกฝั่งตัดสินว่าเราหลุดการเชื่อมต่อ (ไม่ใช่การยอมแพ้ของเราเอง)
+    if(!OM.surrendered){ OM.forfeited = true; loseByDisconnect(); }
   });
+  // หัวใจเต้นของทั้งสองฝั่ง: ใช้เวลาที่เราได้รับข้อมูลล่าสุดจากอีกฝั่ง (ไม่พึ่งนาฬิกาเครื่อง)
+  OM.hbSide = OM.host?'host':'guest'; OM.oppSide = OM.host?'guest':'host'; OM.oppHbAt = Date.now();
+  fbDb.ref(base+'/hb/'+OM.oppSide).on('value', s=>{ if(s.val() && OM) OM.oppHbAt = Date.now(); });
+  const beat = ()=>{ if(OM) fbDb.ref(base+'/hb/'+OM.hbSide).set(SV()).catch(()=>{}); };
+  beat(); OM.hbTimer = setInterval(beat, 5000); OM.watchTimer = setInterval(checkOpp, 1000);
 }
 
 // มุมมองของผู้รับ: ฝั่งตัวเองเป็น p
 function publishSnap(){
   const ser = c=>({n:c.n, c:c.c, p:c.p, ab:c.ab||null, e:c.e, aura:c.aura||0, moveUsed:!!c.moveUsed, cut:!!c.cut});
-  const view = {turn:S.turn, done:S.done, stake:S.stake, evts:S.evts, locs:S.locs,
+  const view = {snapUsedP:!!S.snapUsedB, snapUsedB:!!S.snapUsedP, turn:S.turn, done:S.done, stake:S.stake, evts:S.evts, locs:S.locs,
     lanes:S.lanes.map(l=>({p:l.b.map(ser), b:l.p.map(ser)})),
     hand:S.bHand.map(ser), bonus:S.bonusB, spent:S.spentB};
   OM.seq = (OM.seq||0)+1;
@@ -2143,6 +2190,7 @@ function applySnap(raw){
   const v = JSON.parse(raw), mk = c=>mkCard(c);
   S = emptyState();
   S.turn = v.turn; S.stake = v.stake; S.evts = v.evts; S.locs = v.locs;
+  S.snapUsedP = !!v.snapUsedP; S.snapUsedB = !!v.snapUsedB; if(OM && !OM.host) OM.snapUsedMe = !!v.snapUsedP;
   S.lanes = v.lanes.map(l=>({p:l.p.map(mk), b:l.b.map(mk)}));
   S.pHand = v.hand.map(mk); S.bonusP = v.bonus; S.spent = v.spent;
   OM.submitted = false; OM.drafts = []; OM.moveDraft = null; OM.snapDraft = false; OM.hand0 = S.pHand.map(c=>c.id);
@@ -2185,12 +2233,37 @@ function tryResolve(){
     card.justPlayed = true; S.lanes[l].b.push(card); S.spentB += card.c;
   });
   // guest กด SNAP ในเทิร์นนี้ -> คูณเดิมพันก่อนคิดผล
-  if(OM.guestSnap){ S.stake *= 2; OM.guestSnap = false; }
+  if(OM.guestSnap){ if(!S.snapUsedB){ S.stake *= 2; S.snapUsedB = true; } OM.guestSnap = false; }
   OM.guestPlays = null; OM.submitted = false;
   resolveTurn();
   OM.resolving = false;
 }
 
+function hideDc(){ const el = $('dcBanner'); if(el) el.classList.add('hidden'); }
+// ฝั่งที่ยังอยู่: เห็นแถบเตือน นับถอยหลัง ถ้าอีกฝั่งหายเกิน 80 วินาที ถือว่าอีกฝั่งยอมแพ้
+function checkOpp(){
+  if(!OM || S.done || OM.forfeited){ hideDc(); return; }
+  const idle = Date.now() - OM.oppHbAt;
+  if(idle < 20000){ hideDc(); return; }
+  if(idle >= 80000){
+    OM.forfeited = true; hideDc();
+    fbDb.ref(`matches/${OM.id}/forfeit`).set(OM.oppSide);
+    winByForfeit(); return;
+  }
+  const left = Math.max(0, Math.ceil((80000 - idle)/1000));
+  const el = $('dcBanner');
+  el.textContent = `ฝ่ายตรงข้ามหลุดการเชื่อมต่อ · ถ้าไม่กลับมาใน ${left} วินาที จะถือว่ายอมแพ้`;
+  el.classList.remove('hidden');
+}
+// ฝั่งที่หลุดแล้วกลับมา: แพ้ตามการยอมแพ้ (เสีย Cube เท่าค่ายอมแพ้)
+function loseByDisconnect(){
+  S.done = true; hideDc();
+  const x = loseCubes(retreatCost());
+  $('resTitle').textContent = 'แพ้';
+  $('resText').innerHTML = `หลุดการเชื่อมต่อนานเกินไป<br>เสีย ${x} Cube`;
+  render();
+  setTimeout(()=>$('resultOv').classList.remove('hidden'), 400);
+}
 function winByForfeit(){
   S.done = true; gainCubes(potCube());
   $('resTitle').textContent = 'ชนะ!';
@@ -2255,7 +2328,7 @@ function watchWallet(){
   fbDb.ref('wallets/'+me+'/cubes').on('value', s=>{
     const v = s.val();
     if(v===null){ fbDb.ref('wallets/'+me+'/cubes').set(10); return; }
-    cubes = v; presenceUpdate(); $('lvlLine').textContent = rankText();
+    cubes = v; presenceUpdate(); updRank();
   });
 }
 $('gearBtn').addEventListener('click', ()=>{
