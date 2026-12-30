@@ -479,6 +479,10 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 .fx-ring{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 18px var(--c);animation:fxRing .6s ease-out forwards}
 @keyframes fxOut{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 @keyframes fxRing{to{transform:scale(4.5);opacity:0}}
+.skin-thumb{position:relative;display:inline-block;width:84px;height:118px;flex:0 0 auto;border-radius:10px}
+.skin-thumb img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:10px}
+.skin-thumb .backart{transform:translate(6px,-5px) rotate(4deg);z-index:0}
+.skin-thumb .art{z-index:2}
 </style>
 </head>
 <body>
@@ -1019,7 +1023,10 @@ function cardTint(c){
 }
 // เล่นเอฟเฟคที่ช่องของเราที่เพิ่งลงการ์ด
 function fxPlay(li, card){
-  const zone = document.querySelector(`.zone.me[data-lane="${li}"]`);
+  try{ fxPlayInner(li, card); }catch(e){ console.error("fx", e); }
+}
+function fxPlayInner(li, card){
+  const zone = document.querySelectorAll(".zone.me")[li];
   if(!zone) return;
   const rgb = cardTint(card), col = `rgb(${rgb.join(',')})`;
   const layer = document.createElement('div');
