@@ -471,6 +471,14 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 .handWrap .hcard{flex:0 0 auto}
 #game .gbar{grid-template-columns:1fr 84px 1fr;gap:10px;padding:10px 0 0}
 #game .gorb{width:76px;height:76px;font-size:22px;margin:0 auto}
+.backart{z-index:0}
+.art{z-index:1}
+.skin-thumb .art{z-index:2}
+.fx-layer{position:absolute;inset:0;pointer-events:none;z-index:6}
+.fx-dot{position:absolute;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c);animation:fxOut .75s ease-out forwards}
+.fx-ring{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid var(--c);box-shadow:0 0 18px var(--c);animation:fxRing .6s ease-out forwards}
+@keyframes fxOut{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+@keyframes fxRing{to{transform:scale(4.5);opacity:0}}
 </style>
 </head>
 <body>
@@ -754,6 +762,7 @@ function initFirebase(){
       if(user && !sessionStorage.getItem('pc_ok')){ firebase.auth().signOut(); return; }
       if(user){
         fbUser = user;
+        loadDecks();
         myName = user.displayName || (user.email || 'ผู้เล่น').split('@')[0];
         setNet('ออนไลน์: ' + myName);
         $('authOv').classList.add('hidden');
@@ -818,6 +827,38 @@ function applySkins(){ CARDS.forEach((c,i)=>{ c.e = artOf(i); }); }
 applySkins();
 const DECK_SIZE = 12, DECK_MIN = 12, OWNED = new Set([0,1,2,3,4,5,6,7,8,9,10,11]), MAX_TURN = 6, LANE_CAP = 4, HAND_CAP = 6, MAX_DECKS = 6;
 let decks = [{name:'เด็คทดสอบ', cards:[0,1,2,3,4,5,6,7,8,9,10,11]}, {name:'สำรับใหม่', cards:[]}];
+// สำรับเก็บในฐานข้อมูลของบัญชี (decks/{uid}) จึงใช้ได้แม้เปลี่ยนเครื่อง
+let decksLoaded = false, lastDeckJson = '';
+const arrOf = x => (x == null) ? [] : (Array.isArray(x) ? x : Object.values(x));
+function saveDecks(){
+  if(!decksLoaded || !fbUser || !fbDb) return;   // ยังไม่โหลดเสร็จ ห้ามเขียนทับของเดิม
+  const json = JSON.stringify({decks, selDeck});
+  if(json === lastDeckJson) return;
+  lastDeckJson = json;
+  fbDb.ref('decks/' + fbUser.uid).set(JSON.parse(json))
+    .catch(e=>toast('บันทึกสำรับไม่ได้: ' + (e.code || e.message)));
+}
+function loadDecks(){
+  if(!fbUser || !fbDb) return;
+  decksLoaded = false;
+  decks = [{name:'เด็คทดสอบ', cards:[0,1,2,3,4,5,6,7,8,9,10,11]}, {name:'สำรับใหม่', cards:[]}];
+  selDeck = 0;
+  fbDb.ref('decks/' + fbUser.uid).once('value').then(sn=>{
+    const v = sn.val();
+    if(v && Array.isArray(arrOf(v.decks))){
+      const list = arrOf(v.decks);
+      const ok = list.length > 0 && list.every(d => d && typeof d.name === 'string' &&
+        arrOf(d.cards).length <= DECK_SIZE && arrOf(d.cards).every(ci => Number.isInteger(ci) && ci >= 0 && ci < CARDS.length));
+      if(ok){
+        decks = list.slice(0, MAX_DECKS).map(d => ({name: d.name, cards: arrOf(d.cards)}));
+        selDeck = Math.min(Math.max(0, +v.selDeck || 0), decks.length - 1);
+      }
+    }
+    decksLoaded = true;
+    lastDeckJson = JSON.stringify({decks, selDeck});
+    if(!$('deck').classList.contains('hidden')) renderDeck();
+  }).catch(e=>toast('โหลดสำรับไม่ได้: ' + (e.code || e.message)));
+}
 let selDeck = 0, S = null, uid = 0, OM = null; // OM = แมตช์ออนไลน์ปัจจุบัน (null = เล่นเดี่ยว)
 
 const $ = id => document.getElementById(id);
@@ -854,6 +895,7 @@ function renderColl(){
   }).join('');
 }
 function renderDeck(){
+  saveDecks();
   const d = decks[selDeck];
   $('decks').innerHTML = decks.map((dk,i)=>`
     <button class="dtile ${i===selDeck?'on':''}" data-deck="${i}">
@@ -939,6 +981,69 @@ function draw(who){
 const energyLeft = () => S.turn + S.bonusP - S.spent;
 const lanePow = (lane, who) => lane[who].reduce((s,c)=>s+c.p,0);
 
+
+// ---------- เอฟเฟคตอนลงการ์ด: สีตามภาพของการ์ดนั้น ----------
+const FX_DEFAULT = [0, 190, 255];
+function analyseArt(img){
+  try{
+    const cv = document.createElement('canvas'); cv.width = 40; cv.height = 56;
+    const g = cv.getContext('2d'); g.drawImage(img, 0, 0, 40, 56);
+    const d = g.getImageData(0, 0, 40, 56).data;
+    let r = 0, gg = 0, b = 0, w = 0;
+    for(let i = 0; i < d.length; i += 4){
+      const R = d[i], G = d[i+1], B = d[i+2];
+      const mx = Math.max(R, G, B), mn = Math.min(R, G, B);
+      const sat = mx ? (mx - mn) / mx : 0, val = mx / 255;
+      if(val < 0.25) continue;
+      const wt = sat * sat * val + 0.01;   // สีที่สดจะมีผลมากกว่าสีเทาหรือดำ
+      r += R * wt; gg += G * wt; b += B * wt; w += wt;
+    }
+    if(!w) return null;
+    const mx = Math.max(r, gg, b) / w || 1;
+    return [r/w/mx*255, gg/w/mx*255, b/w/mx*255].map(v => Math.round(v));
+  }catch(e){ return null; }
+}
+const tintBySrc = {};
+function cardTint(c){
+  // ใช้สีจากภาพที่ใส่อยู่ตอนนี้ (รวมสกิน) และเก็บผลไว้ตามไฟล์ภาพ
+  const m = /<img class="art" src="([^"]+)"/.exec(c.e);
+  if(!m) return FX_DEFAULT;
+  const src = m[1];
+  if(tintBySrc[src]) return tintBySrc[src];
+  tintBySrc[src] = FX_DEFAULT;               // ค่าชั่วคราวระหว่างรอโหลดภาพ
+  const img = new Image();
+  img.onload = ()=>{ tintBySrc[src] = analyseArt(img) || FX_DEFAULT; };
+  img.onerror = ()=>{ tintBySrc[src] = FX_DEFAULT; };
+  img.src = src;
+  return FX_DEFAULT;
+}
+// เล่นเอฟเฟคที่ช่องของเราที่เพิ่งลงการ์ด
+function fxPlay(li, card){
+  const zone = document.querySelector(`.zone.me[data-lane="${li}"]`);
+  if(!zone) return;
+  const rgb = cardTint(card), col = `rgb(${rgb.join(',')})`;
+  const layer = document.createElement('div');
+  layer.className = 'fx-layer';
+  const cx = zone.clientWidth / 2, cy = zone.clientHeight / 2;
+  const ring = document.createElement('div');
+  ring.className = 'fx-ring';
+  ring.style.cssText = `left:${cx}px;top:${cy}px;--c:${col}`;
+  layer.appendChild(ring);
+  for(let k = 0; k < 18; k++){
+    const a = Math.random() * Math.PI * 2, dist = 36 + Math.random() * 54;
+    const dot = document.createElement('div');
+    dot.className = 'fx-dot';
+    dot.style.cssText = `left:${cx}px;top:${cy}px;--c:${col};--dx:${Math.cos(a)*dist}px;--dy:${Math.sin(a)*dist}px;animation-delay:${Math.random()*0.12}s`;
+    layer.appendChild(dot);
+  }
+  zone.appendChild(layer);
+  zone.animate([
+    {boxShadow: `0 0 0 0 ${col}`},
+    {boxShadow: `0 0 26px 4px ${col}`},
+    {boxShadow: `0 0 0 0 ${col}`}
+  ], {duration: 520});
+  setTimeout(()=>layer.remove(), 900);
+}
 function place(i){
   if(S.sel===null || S.done || (OM && OM.submitted)) return;
   if(S.locs[i].revealed && S.locs[i].t==='noplay'){ toast('พื้นที่นี้ห้ามลงการ์ด'); return; }
@@ -950,6 +1055,7 @@ function place(i){
   if(OM) OM.drafts.push({card, l:i});
   else S.turnActions.push({type:'place', card, li:i, hIdx});
   S.spent += card.c; S.sel = null; render();
+  fxPlay(i, card);
 }
 function botTurn(){
   let avail = S.turn + S.bonusB;
@@ -2093,6 +2199,7 @@ document.addEventListener('click', e=>{
   const bc = BACKS[b.dataset.back];
   if(bc) showPreview(bc);
 }, true);
+CARDS.forEach(c=>cardTint(c)); // อุ่นสีของทุกการ์ดไว้ล่วงหน้า
 </script>
 </body>
 </html>
