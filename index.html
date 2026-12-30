@@ -520,6 +520,10 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 #coll .tabs,#deck .tabs,#social .tabs{font-size:46px;padding:22px 0 0}
 #coll .tabs button,#social .tabs button{padding:12px 22px;border-bottom-width:6px}
 #coll .dinfo,#deck .dinfo{font-size:40px;padding:18px 34px}
+#deck .dsave{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:10px 34px}
+#deck .dsave #deckSt{font-size:36px;color:var(--muted);font-weight:700}
+#deck .dsave #deckSt.dirty{color:#ffb347;font-weight:800}
+#deck .dsave button{padding:14px 40px;font-size:40px;font-weight:800;border-radius:24px;background:linear-gradient(180deg,#f5b93a,#b8760c);color:#2a1700;border:3px solid #ffe3a0;box-shadow:0 5px 0 #6b4306;white-space:nowrap}
 #deck .dsub{font-size:36px!important;padding:12px 34px!important}
 #social .spane{padding:20px 26px;gap:18px}
 #social .row{font-size:42px;padding:18px 24px;gap:18px;border-radius:28px}
@@ -727,6 +731,7 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
     <div class="ctitle">สำรับ</div>
     <div class="decks" id="decks"></div>
     <div class="dinfo"><span id="deckName"></span><span>การ์ดในสำรับ <b id="deckCount"></b>/12 (ต้องครบ 12)</span></div>
+    <div class="dsave"><span id="deckSt"></span><button id="deckSaveBtn">💾 บันทึกสำรับ</button></div>
     <div class="dtop" id="strip"></div>
     <div class="dsub">ลากที่จับ ⋮⋮ ใต้การ์ดขึ้นไปใส่สำรับ · ลากการ์ดในสำรับออกเพื่อเอาออก</div>
     <div class="grid" id="grid"></div>
@@ -1028,14 +1033,32 @@ let decks = [{name:'เด็คทดสอบ', cards:[0,1,2,3,4,5,6,7,8,9,10,
 // สำรับเก็บในฐานข้อมูลของบัญชี (decks/{uid}) จึงใช้ได้แม้เปลี่ยนเครื่อง
 let decksLoaded = false, lastDeckJson = '';
 const arrOf = x => (x == null) ? [] : (Array.isArray(x) ? x : Object.values(x));
+const deckDirty = () => decksLoaded && JSON.stringify({decks, selDeck}) !== lastDeckJson;
+// คืนค่า true เมื่อบันทึกสำเร็จ (หรือไม่มีอะไรต้องบันทึก)
 function saveDecks(){
-  if(!decksLoaded || !fbUser || !fbDb) return;   // ยังไม่โหลดเสร็จ ห้ามเขียนทับของเดิม
+  if(!decksLoaded || !fbUser || !fbDb) return Promise.resolve(false);   // ยังไม่โหลดเสร็จ ห้ามเขียนทับของเดิม
   const json = JSON.stringify({decks, selDeck});
-  if(json === lastDeckJson) return;
-  lastDeckJson = json;
-  fbDb.ref('decks/' + fbUser.uid).set(JSON.parse(json))
-    .catch(e=>toast('บันทึกสำรับไม่ได้: ' + (e.code || e.message)));
+  if(json === lastDeckJson) return Promise.resolve(true);
+  return fbDb.ref('decks/' + fbUser.uid).set(JSON.parse(json))
+    .then(()=>{ lastDeckJson = json; updDeckSt(); return true; })
+    .catch(e=>{ toast('บันทึกสำรับไม่ได้: ' + (e.code || e.message)); updDeckSt(); return false; });
 }
+function updDeckSt(){
+  const el = $('deckSt'); if(!el) return;
+  const dirty = deckDirty();
+  el.textContent = !fbUser ? 'ยังไม่ได้เข้าสู่ระบบ บันทึกไม่ได้' : (dirty ? '● ยังไม่บันทึก' : '✓ บันทึกแล้ว');
+  el.classList.toggle('dirty', dirty);
+}
+// ออกจากระบบ: บันทึกสำรับที่ค้างก่อน ถ้าบันทึกไม่สำเร็จให้ถามก่อน
+async function safeSignOut(){
+  if(deckDirty()){
+    const ok = await saveDecks();
+    if(!ok && !confirm('สำรับยังบันทึกไม่สำเร็จ ต้องการออกจากระบบโดยไม่บันทึกไหม?')) return false;
+  }
+  await firebase.auth().signOut();
+  return true;
+}
+window.addEventListener('beforeunload', e=>{ if(deckDirty()){ e.preventDefault(); e.returnValue = ''; } });
 function loadDecks(){
   if(!fbUser || !fbDb) return;
   decksLoaded = false;
@@ -1069,6 +1092,7 @@ function toast(msg){
   clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),1400);
 }
 function show(screen){
+  if(screen!=='deck' && !$('deck').classList.contains('hidden') && deckDirty()) saveDecks();
   ['menu','coll','deck','shop','match','social','game'].forEach(s=>$(s).classList.toggle('hidden', s!==screen));
   if(screen==='menu') pickMenuCards();
   if(screen==='coll') renderColl();
@@ -1094,8 +1118,8 @@ function renderColl(){
   }).join('');
 }
 function renderDeck(){
-  saveDecks();
   const d = decks[selDeck];
+  updDeckSt();
   $('decks').innerHTML = decks.map((dk,i)=>`
     <button class="dtile ${i===selDeck?'on':''}" data-deck="${i}">
       <span class="dbox">🃏</span><span>${dk.name}</span>
@@ -1163,6 +1187,12 @@ const makeBotDeck = () => shuffle(CARDS.map((_,i)=>i)).slice(0,DECK_SIZE).map(i=
 
 $('playBtn').addEventListener('click', ()=>{ if(myUid()) onlineFind(); else openAuth(); });
 $('deckOpen').addEventListener('click',()=>show('deck'));
+$('deckSaveBtn').addEventListener('click', async ()=>{
+  if(!fbUser){ toast('เข้าสู่ระบบก่อนจึงจะบันทึกได้'); return; }
+  if(!decksLoaded){ toast('กำลังโหลดสำรับ กรุณารอสักครู่'); return; }
+  if(!deckDirty()){ toast('สำรับบันทึกไว้แล้ว'); return; }
+  if(await saveDecks()) toast('บันทึกสำรับแล้ว');
+});
 
 const LANES = 3;
 function newGame(){
@@ -2054,7 +2084,7 @@ $('nameSave').addEventListener('click', ()=>{
 // แตะสถานะบนหน้าเมนูเพื่อเข้าสู่ระบบ หรือออกจากระบบ
 $('netLbl').addEventListener('click', ()=>{
   if(!fbUser){ openAuth(); return; }
-  firebase.auth().signOut().then(()=>location.reload());
+  safeSignOut().then(ok=>{ if(ok) location.reload(); });
 });
 
 function sendChat(){
@@ -2406,7 +2436,7 @@ $('gearBtn').addEventListener('click', ()=>{
 });
 $('setClose').addEventListener('click', ()=>$('setOv').classList.add('hidden'));
 $('logoutBtn').addEventListener('click', ()=>{
-  firebase.auth().signOut().then(()=>{ sessionStorage.removeItem('pc_ok'); location.reload(); });
+  safeSignOut().then(ok=>{ if(ok){ sessionStorage.removeItem('pc_ok'); location.reload(); } });
 });
 $('adminBtn').addEventListener('click', ()=>{ if(isAdmin()) $('adminOv').classList.remove('hidden'); });
 $('admClose').addEventListener('click', ()=>$('adminOv').classList.add('hidden'));
