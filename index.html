@@ -417,8 +417,8 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 .skin-item.on{border-color:var(--gold)}
 .skin-thumb{flex:0 0 64px;width:64px;height:88px;border-radius:8px;overflow:hidden;display:block;position:relative}
 .skin-thumb .art{position:static;display:block;width:100%;height:100%;object-fit:cover}
-.sale-art{width:160px;aspect-ratio:5/7;border-radius:12px;overflow:hidden;position:relative}
-.sale-art .art{position:static;display:block;width:100%;height:100%;object-fit:cover}
+.sale-art{width:160px;aspect-ratio:5/7;border-radius:12px;position:relative;margin:0 auto 6px}
+.sale-art .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;z-index:0}
 .sale-meta{font-weight:700;color:#cfe}
 .sale-ab{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
 #coll .grid{flex:1 1 0;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;grid-auto-rows:max-content;align-content:start;padding-bottom:16px}
@@ -429,6 +429,9 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 #coll .ccell .card .emo{font-size:30px;line-height:1;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 #coll .ccell .card .nm{font-size:10px;line-height:1.15;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .backart[data-back]{pointer-events:auto;cursor:pointer}
+/* การ์ดหน้าต้องรับการกดตรงกลางการ์ด ส่วนที่โผล่ของการ์ดด้านหลังรับการกดแยกต่างหาก */
+.card:has(.backart) .art,.mini2:has(.backart) .art,.dslot:has(.backart) .art,.pv-card:has(.backart) .art{pointer-events:auto;-webkit-user-drag:none;user-select:none}
+#deck #grid .card:has(.backart),#deck .ocell .card:has(.backart),#deck .dslot:has(.backart),#coll .card:has(.backart),.card:has(.backart),.mini2:has(.backart),.dslot:has(.backart){overflow:visible}
 .set-panel{position:relative;width:min(92vw,440px);container-type:inline-size;max-width:none}
 .set-bg.hidden{display:none}
 .set-bg{display:block;width:100%;height:auto;border-radius:12px}
