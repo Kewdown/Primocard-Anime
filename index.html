@@ -1997,7 +1997,7 @@ function watchMail(){
 function renderMail(){
   const items = Object.entries(mailMap);
   $('mailList').innerHTML = items.map(([id,m])=>
-    `<div class="row"><span><b>${esc(m.title||'ของขวัญ')}</b><br><small class="muted">+${m.gold||m.cubes||0} ทอง · +${m.dia||0} เพรช</small></span>` +
+    `<div class="row"><span><b>${esc(m.title||'ของขวัญ')}</b><br><small class="muted">+${m.gold!=null?m.gold:(m.cubes||0)} ทอง · +${m.dia||0} เพรช</small></span>` +
     `<span class="btns"><button class="btn-s" data-claim="${id}">รับ</button></span></div>`).join('')
     || '<div class="empty">ไม่มีจดหมาย</div>';
   $('mailList').querySelectorAll('[data-claim]').forEach(b=>b.onclick=()=>claimMail(b.dataset.claim));
