@@ -483,6 +483,9 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 .skin-thumb img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:10px}
 .skin-thumb .backart{transform:translate(6px,-5px) rotate(4deg);z-index:0}
 .skin-thumb .art{z-index:2}
+#menu .hero{position:relative;z-index:1;overflow:visible;margin-bottom:14px}
+#menu .play-btn,#menu .deck-btn{position:relative;z-index:3}
+@media (min-width:700px){#menu .hero{height:340px}}
 </style>
 </head>
 <body>
@@ -1141,7 +1144,9 @@ let curOpp = 'ฝ่ายตรงข้าม';
 let cubes = 10;
 const RANK_STEP = 6, MAX_RANK = 100, MAX_CUBES = (MAX_RANK-1)*RANK_STEP; // 594 = แรงค์ 100
 const rankNow = () => Math.min(MAX_RANK, Math.floor(cubes/RANK_STEP)+1);
-const rankText = () => `แรงค์ ${rankNow()} · ${cubes>=MAX_CUBES ? 'สูงสุด' : (cubes%RANK_STEP)+'/'+RANK_STEP+' Cube'}`;
+const RANK_TIERS = ['F','E','D','C','B','A','S','SS','SSS','EX'];
+const rankLabel = n => { const r = Math.max(1, n); return 'Rank ' + RANK_TIERS[Math.min(RANK_TIERS.length-1, Math.floor((r-1)/10))] + ' (' + r + ')'; };
+const rankText = () => `${rankLabel(rankNow())} · ${cubes>=MAX_CUBES ? 'สูงสุด' : (cubes%RANK_STEP)+'/'+RANK_STEP+' Cube'}`;
 const gainCubes = n => { const b = cubes; cubes = Math.min(MAX_CUBES, cubes+n); walletDelta(cubes-b); };
 const loseCubes = n => { const x = Math.min(n, cubes); cubes -= x; walletDelta(-x); return x; };
 // มูลค่าเดิมพันจริงของเทิร์นนี้: SNAP ทำให้ x2 และการจบเทิร์นสุดท้าย (เทิร์น 6) คูณ x2 อีกครั้ง
@@ -1662,7 +1667,7 @@ function startSocial(){
   fbDb.ref('.info/connected').on('value', snap=>{
     if(snap.val()!==true) return;
     presRef.onDisconnect().remove();
-    presRef.set({name: myDisplayName(), t: SV()});
+    presenceUpdate();
   });
   fbDb.ref('presence').on('value', s=>{ presenceMap = s.val() || {}; if(socialOpen()) renderSocial(); });
   fbDb.ref('chat/world').limitToLast(50).on('value', s=>{
@@ -1698,6 +1703,17 @@ function errText(e){
   };
   return map[c] || ('เกิดข้อผิดพลาด: ' + ((e && e.message) || c || String(e)));
 }
+function presenceUpdate(){
+  if(!myUid() || !fbDb) return;
+  fbDb.ref('presence/' + myUid()).set({name: myDisplayName(), rank: rankNow(), t: SV()}).catch(()=>{});
+}
+function fmtTime(t){ return t ? new Date(t).toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'}) : ''; }
+function removeFriend(id){
+  const me = myUid();
+  fbDb.ref(`friends/${me}/${id}`).remove();
+  fbDb.ref(`friends/${id}/${me}`).remove();
+  toast('ลบเพื่อนแล้ว');
+}
 function refreshBadge(){
   const r = Object.keys(reqMap).length, n = r + Object.keys(chMap).length;
   if($('reqCount')) $('reqCount').textContent = r ? r : '';
@@ -1706,7 +1722,7 @@ function refreshBadge(){
 
 function updateChatList(){
   const list = $('chatList'); if(!list) return;
-  list.innerHTML = chatMsgs.map(m=>`<div class="msg"><b>${esc(m.name)}</b>: ${esc(m.text)}</div>`).join('') || '<div class="empty">ยังไม่มีข้อความ</div>';
+  list.innerHTML = chatMsgs.map(m=>`<div class="msg"><b>${esc(m.name)}</b> <small class="muted">${fmtTime(m.t)}</small>: ${esc(m.text)}</div>`).join('') || '<div class="empty">ยังไม่มีข้อความ</div>';
   list.scrollTop = list.scrollHeight;
 }
 function renderSocial(){
@@ -1728,14 +1744,18 @@ function renderSocial(){
     return;
   }
   if(socialTab==='online'){
-    const rows = Object.entries(presenceMap).filter(([id])=>id!==myUid()).map(([id,p])=>
-      `<div class="row"><span><b>${esc(p.name)}</b> <small class="muted">ออนไลน์</small></span><span class="btns">` +
-      (friendsMap[id] ? '' : `<button class="btn-s" data-add="${id}" data-name="${esc(p.name)}">แอดเพื่อน</button>`) +
-      `<button class="btn-s red" data-chal="${id}" data-name="${esc(p.name)}">ท้าสู้</button></span></div>`);
-    pane.innerHTML = rows.join('') || '<div class="empty">ยังไม่มีผู้เล่นออนไลน์คนอื่น</div>';
+    const ids = Object.keys(presenceMap);
+    const mine = `<div class="row"><span><b>${esc(myDisplayName())}</b> <small class="muted">(คุณ) · ${rankLabel(rankNow())}</small></span></div>`;
+    const others = ids.filter(id=>id!==myUid()).map(id=>{
+      const p = presenceMap[id] || {};
+      return `<div class="row"><span><b>${esc(p.name || 'ผู้เล่น')}</b> <small class="muted">${rankLabel(p.rank || 1)} · ออนไลน์</small></span><span class="btns">` +
+        (friendsMap[id] ? '' : `<button class="btn-s" data-add="${id}" data-name="${esc(p.name || '')}">แอดเพื่อน</button>`) +
+        `<button class="btn-s red" data-chal="${id}" data-name="${esc(p.name || '')}">ท้าสู้</button></span></div>`;
+    });
+    pane.innerHTML = `<div class="muted" style="text-align:center">ออนไลน์ทั้งหมด ${ids.length} คน (รวมคุณ)</div>` + mine + others.join('');
   } else if(socialTab==='friends'){
     const rows = Object.entries(friendsMap).map(([id,f])=>
-      `<div class="row"><span><b>${esc(f.name)}</b></span><span class="btns"><button class="btn-s red" data-chal="${id}" data-name="${esc(f.name)}">ท้าสู้</button></span></div>`);
+      `<div class="row"><span><b>${esc(f.name)}</b></span><span class="btns"><button class="btn-s red" data-chal="${id}" data-name="${esc(f.name)}">ท้าสู้</button><button class="btn-s" data-unfriend="${id}">ลบเพื่อน</button></span></div>`);
     pane.innerHTML = rows.join('') || '<div class="empty">ยังไม่มีเพื่อน แอดเพื่อนจากแท็บออนไลน์</div>';
   } else if(socialTab==='req'){
     const rows = Object.entries(reqMap).map(([id,r])=>
@@ -1751,6 +1771,7 @@ function bindSocial(){
   pane.querySelectorAll('[data-add]').forEach(b=>b.onclick = ()=>addFriend(b.dataset.add, b.dataset.name));
   pane.querySelectorAll('[data-chal]').forEach(b=>b.onclick = ()=>challenge(b.dataset.chal, b.dataset.name));
   pane.querySelectorAll('[data-acc]').forEach(b=>b.onclick = ()=>acceptFriend(b.dataset.acc, b.dataset.name));
+  pane.querySelectorAll('[data-unfriend]').forEach(b=>b.onclick = ()=>removeFriend(b.dataset.unfriend));
   pane.querySelectorAll('[data-rej]').forEach(b=>b.onclick = ()=>fbDb.ref(`friendReq/${myUid()}/${b.dataset.rej}`).remove());
 }
 
@@ -2084,7 +2105,7 @@ function watchWallet(){
   fbDb.ref('wallets/'+me+'/cubes').on('value', s=>{
     const v = s.val();
     if(v===null){ fbDb.ref('wallets/'+me+'/cubes').set(10); return; }
-    cubes = v; $('lvlLine').textContent = rankText();
+    cubes = v; presenceUpdate(); $('lvlLine').textContent = rankText();
   });
 }
 $('gearBtn').addEventListener('click', ()=>{
