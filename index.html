@@ -1255,7 +1255,7 @@ function place(i){
   const hIdx = S.sel;
   card.justPlayed = true; card.fd = true; lane.p.push(card); S.pHand.splice(S.sel,1);
   if(OM) OM.drafts.push({card, l:i});
-  else S.turnActions.push({type:'place', card, li:i, hIdx});
+  S.turnActions.push({type:'place', card, li:i, hIdx});
   S.spent += card.c; S.sel = null; render();
   fxPlay(i, card);
 }
@@ -1549,7 +1549,7 @@ function render(){
   $('snapBtn').innerHTML = `SNAP<small>${snapPending?'แล้ว':'→ '+(potCube()*2)+' Cube'}</small>`;
   const snapUsed = (OM && !OM.host) ? !!OM.snapUsedMe : !!S.snapUsedP;
   $('snapBtn').disabled = S.done || !!(OM && OM.submitted) || snapPending || snapUsed || cubes < potCube()*2;
-  $('undoBtn').disabled = S.done || !S.turnActions.length;
+  $('undoBtn').disabled = S.done || (OM && OM.submitted) || !S.turnActions.length;
 }
 
 
@@ -1738,15 +1738,16 @@ function bindDeck(d){
 
 // ย้อนการกระทำล่าสุดของเทิร์นนี้ (ลงการ์ด / ย้ายการ์ด) ทีละขั้น จนถึงตอนจบเทิร์น
 function undoLast(){
-  if(S.done) return;
+  if(S.done || (OM && OM.submitted)) return;
   const a = S.turnActions.pop();
   if(!a) return;
   if(a.type==='place'){
     const arr = S.lanes[a.li].p;
     const idx = arr.indexOf(a.card);
     if(idx>=0) arr.splice(idx, 1);
+    if(OM) OM.drafts = OM.drafts.filter(d=>d.card!==a.card);
     S.spent -= a.card.c;
-    a.card.justPlayed = false;
+    a.card.justPlayed = false; a.card.fd = false;
     S.pHand.splice(Math.min(a.hIdx, S.pHand.length), 0, a.card);
   } else if(a.type==='move'){
     if(OM && !OM.host) OM.moveDraft = null;
@@ -1878,7 +1879,8 @@ function startSocial(){
     presRef.onDisconnect().remove();
     presenceUpdate();
   });
-  fbDb.ref('presence').on('value', s=>{ presenceMap = s.val() || {}; if(socialOpen()) renderSocial(); });
+  fbDb.ref('presence').on('value', s=>{ presenceMap = s.val() || {}; if(socialOpen()) renderSocial(); },
+    err=>{ console.error('presence read error', err); toast('อ่านรายชื่อออนไลน์ไม่ได้: '+(err.code||err.message)); });
   fbDb.ref('chat/world').limitToLast(50).on('value', s=>{
     chatMsgs = Object.values(s.val() || {}).sort((a,b)=>(a.t||0)-(b.t||0));
     if(socialOpen() && socialTab==='chat') updateChatList();
@@ -2256,7 +2258,7 @@ function applySnap(raw){
   S.snapUsedP = !!v.snapUsedP; S.snapUsedB = !!v.snapUsedB; if(OM && !OM.host) OM.snapUsedMe = !!v.snapUsedP;
   S.lanes = v.lanes.map(l=>({p:l.p.map(mk), b:l.b.map(mk)}));
   S.pHand = v.hand.map(mk); S.bonusP = v.bonus; S.spent = v.spent;
-  OM.submitted = false; OM.drafts = []; OM.moveDraft = null; OM.snapDraft = false; OM.hand0 = S.pHand.map(c=>c.id);
+  OM.submitted = false; OM.drafts = []; OM.moveDraft = null; OM.snapDraft = false; OM.hand0 = S.pHand.map(c=>c.id); S.turnActions = [];
   render();
   if(v.done){ S.done = false; finish(); }
 }
