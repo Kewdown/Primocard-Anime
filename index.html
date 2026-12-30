@@ -430,7 +430,7 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 #coll .ccell .card .nm{font-size:10px;line-height:1.15;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
 .backart[data-back]{pointer-events:auto;cursor:pointer}
 /* การ์ดหน้าต้องรับการกดตรงกลางการ์ด ส่วนที่โผล่ของการ์ดด้านหลังรับการกดแยกต่างหาก */
-.card:has(.backart) .art,.mini2:has(.backart) .art,.dslot:has(.backart) .art,.pv-card:has(.backart) .art{pointer-events:auto;-webkit-user-drag:none;user-select:none}
+.backart ~ .art{pointer-events:auto;-webkit-user-drag:none;user-select:none}
 #deck #grid .card:has(.backart),#deck .ocell .card:has(.backart),#deck .dslot:has(.backart),#coll .card:has(.backart),.card:has(.backart),.mini2:has(.backart),.dslot:has(.backart){overflow:visible}
 .set-panel{position:relative;width:min(92vw,440px);container-type:inline-size;max-width:none}
 .set-bg.hidden{display:none}
@@ -1911,12 +1911,13 @@ function renderCardSale(){
   $('cardSale').innerHTML = list.length ? list.map(({c,i})=>`
     <div class="offer">
       <h3>${c.n}</h3>
-      <div class="sale-art">${c.e}</div>
+      <div class="sale-art" data-view="${i}">${c.e}</div>
       <div class="sale-meta">Cost ${c.c} · Power ${c.p}</div>
       <div class="sale-ab">${ABILITY[c.ab]||''}</div>
       <button class="price" data-buy="${i}">ซื้อ ${c.price.toLocaleString()} เพรช</button>
     </div>`).join('') : '<div class="empty">ไม่มีการ์ดวางขาย</div>';
   $('cardSale').querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click', ()=>buyCard(+b.dataset.buy)));
+  $('cardSale').querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click', ()=>showPreview(CARDS[+b.dataset.view])));
 }
 function buyCard(ci){
   const me = myUid(), c = CARDS[ci];
