@@ -722,7 +722,8 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 #menu.mv2:not(.hidden){display:block!important}
 #menu.mv2{position:relative;height:100%;width:100%;overflow:hidden;padding:0;margin:0}
 #menu.mv2 > .mv-bg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
-#menu.mv2 .uitop{position:absolute!important;inset:0;width:100%;height:100%;aspect-ratio:auto!important;margin:0!important;z-index:2}
+#menu.mv2 .uitop{position:absolute!important;inset:0;width:100%;height:100%;aspect-ratio:auto!important;margin:0!important;z-index:2;pointer-events:none}
+#menu.mv2 .uitop > *{pointer-events:auto}
 #menu.mv2 .uitop-art{display:none}
 #menu.mv2 .uitop > *{position:absolute}
 #menu.mv2 .ut-panel > *{display:none}
