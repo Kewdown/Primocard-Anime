@@ -919,7 +919,7 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
     <p id="mStatus" class="mm-status">กำลังจับคู่แมตช์...</p>
     <p class="mm-tag">สำรับ: <span id="mDeckName"></span></p>
     <div class="mp mm-me">
-      <div class="mhex">🧙</div>
+      <div class="mhex" id="mAvatar">🧙</div>
       <div class="mname">ผู้เล่น</div>
     </div>
     <div class="mp mm-opp hidden" id="oppBox">
@@ -2006,7 +2006,16 @@ $('backBtn').addEventListener('click', ()=>{ $('resultOv').classList.add('hidden
 pickMenuCards();
 initFirebase();
 // รูปโปรไฟล์: ย่อเป็นรูปจัตุรัส 200px แล้วบันทึกที่ profile/{uid}/avatar (ไม่ผูกกับ presence ที่ถูกลบตอนออกเว็บ)
-function setAvatar(data){ const av=$('avatar'); av.style.backgroundImage = `url(${data})`; av.textContent = ''; }
+function setAvatar(data){
+  const bg = `url(${data})`;
+  [$('avatar'), $('mAvatar')].forEach(av=>{
+    if(!av) return;
+    av.style.backgroundImage = bg;
+    av.style.backgroundSize = 'cover';
+    av.style.backgroundPosition = 'center';
+    av.textContent = '';
+  });
+}
 function watchAvatar(me){
   fbDb.ref('profile/'+me+'/avatar').on('value', s=>{ if(s.val()) setAvatar(s.val()); });
 }
