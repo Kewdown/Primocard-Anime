@@ -544,6 +544,7 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 #shop .offers{gap:30px;padding:28px}
 #shop .offer{padding:30px;gap:16px;border-width:4px;border-radius:36px}
 #shop .offer .timer{font-size:36px;padding:6px 24px}
+#shop .offer .timer{align-self:center;margin-top:12px}
 #shop .offer h3{font-size:64px}
 #skinGacha .gacha-back{width:100%;max-width:520px;aspect-ratio:1040/1460;margin:0 auto;background:var(--cardback) center/100% 100% no-repeat}
 #skinGacha .sale-art{width:520px;height:728px;max-width:100%;margin:0 auto;display:flex;align-items:center;justify-content:center}
@@ -556,9 +557,13 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 .ic{display:inline-block;width:1.15em;height:1.15em;background:center/contain no-repeat;vertical-align:-0.22em;flex:none}
 .ic-gold{background-image:var(--ic-gold)}
 .ic-dia{background-image:var(--ic-dia)}
-.offer-card-art{position:relative;width:230px;aspect-ratio:5/7;margin:0 auto}
+.offer-card-art{position:relative;width:100%;aspect-ratio:5/7}
 .offer-card-art .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:16px}
-#shop .offer-card-art{width:300px}
+.offer-arts{display:flex;gap:16px;justify-content:center;align-items:flex-start;width:100%}
+.offer-art-col{display:flex;flex-direction:column;align-items:center;gap:8px;width:46%;max-width:260px}
+.offer-art-name{font-size:18px;font-weight:700;color:#d8f5d0;text-align:center;line-height:1.3}
+#shop .offer-art-name{font-size:36px}
+#shop .offer-arts{gap:24px}
 .offerlist{display:flex;flex-direction:column;gap:14px}
 #shop .offerlist{gap:30px}
 /* ร้านค้าแบบภาพ UI (ภาพพื้นหลังมีแถบเงิน แท็บ และแถบล่างอยู่แล้ว) */
@@ -2899,9 +2904,13 @@ function renderOffers(){
     const lines = [];
     if(it.gold) lines.push(`<div class="item"><i class="ic ic-gold"></i>ทอง ${(+it.gold).toLocaleString()}</div>`);
     if(it.dia) lines.push(`<div class="item"><i class="ic ic-dia"></i>เพรช ${(+it.dia).toLocaleString()}</div>`);
-    if(it.skin) lines.push(`<div class="item">สกิน: ${esc(offerSkinName(it.skin))}</div>`);
-    const cardArt = (it.card!=null && CARDS[it.card]) ? `<div class="offer-card-art">${CARDS[it.card].base}</div>` : '';
-    if(it.card!=null && CARDS[it.card]) lines.push(`<div class="item">การ์ด: ${esc(CARDS[it.card].n)}</div>`);
+    const arts = [];
+    if(it.card!=null && CARDS[it.card]) arts.push({html: CARDS[it.card].base, name: CARDS[it.card].n});
+    if(it.skin){
+      const sx = (SKINS[it.skin.ci]||[]).find(v=>v.id===it.skin.id);
+      arts.push({html: sx ? sx.e : '', name: sx ? sx.name : it.skin.id});
+    }
+    const cardArt = arts.length ? `<div class="offer-arts">${arts.map(a=>`<div class="offer-art-col"><div class="offer-card-art">${a.html}</div><div class="offer-art-name">${esc(a.name)}</div></div>`).join('')}</div>` : '';
     return `<div class="offer">
       ${cardArt}
       <div class="timer"><span class="cd" data-end="${o.end}"></span></div>
