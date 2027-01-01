@@ -2239,10 +2239,10 @@ $('nameSave').addEventListener('click', ()=>{
     $('nameOv').classList.add('hidden');
   }).catch(e=>toast('ตั้งชื่อไม่ได้: '+(e.code||e.message)));
 });
-// แตะสถานะบนหน้าเมนูเพื่อเข้าสู่ระบบ หรือออกจากระบบ
+// แตะสถานะบนหน้าเมนูเพื่อเข้าสู่ระบบ (ถ้ายังไม่ล็อกอิน) — การออกจากระบบอยู่ในหน้าตั้งค่าเท่านั้น
+// ไม่ให้แตะช่องว่างข้างๆ บรรทัดสถานะแล้วออกจากระบบโดยไม่ตั้งใจ
 $('netLbl').addEventListener('click', ()=>{
-  if(!fbUser){ openAuth(); return; }
-  safeSignOut().then(ok=>{ if(ok) location.reload(); });
+  if(!fbUser){ openAuth(); }
 });
 
 function sendChat(){
