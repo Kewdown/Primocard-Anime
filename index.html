@@ -552,6 +552,12 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 #skinGacha #gachaTitle{font-size:56px;text-align:center}
 #skinGacha #gachaMeta{font-size:34px;text-align:center}
 #skinGacha #gachaBtn:disabled{opacity:.4}
+.offerlist{display:flex;flex-direction:column;gap:14px}
+#shop .offerlist{gap:30px}
+#offerAdmin input,#offerAdmin select{width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid #8a4fd6;background:#0b0716;color:#fff;font-size:18px}
+#shop #offerAdmin h3{font-size:50px}
+#shop #offerAdmin input,#shop #offerAdmin select{font-size:34px;padding:14px 20px;border-radius:24px;border-width:3px}
+#shop #offerAdmin .btn-s{font-size:34px;padding:12px 30px}
 #shop .item{font-size:40px;gap:8px}
 #shop .item i{font-size:110px}
 #shop .items{gap:40px}
@@ -874,24 +880,19 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
       <button id="tabCards">การ์ด</button>
     </div>
     <div class="offers" id="offersBox">
-      <div class="offer">
-        <div class="timer">⏱ <span class="cd-day"></span></div>
-        <h3>ร่างประจำวัน</h3>
-        <div class="items">
-          <div class="item"><i>💗</i>โทเคนเกิดใหม่ 1 โทเคน</div>
-          <div class="item"><i>🎟️</i>ตั๋วราฟต์ 8 ใบ</div>
-        </div>
-        <button class="price" data-toast="ระบบชำระเงินยังไม่เปิดใช้งาน">฿159.00</button>
+      <div class="offer hidden" id="offerAdmin">
+        <h3>ลงข้อเสนอ (Admin)</h3>
+        <input id="ofTitle" maxlength="60" placeholder="ชื่อข้อเสนอ">
+        <input id="ofPrice" type="number" min="0" step="1" placeholder="ราคา (฿)">
+        <input id="ofDays" type="number" min="1" max="365" step="1" placeholder="จำนวนวันที่ขาย">
+        <input id="ofGold" type="number" min="0" step="1" placeholder="ทอง (ใส่ 0 = ไม่มี)">
+        <input id="ofDia" type="number" min="0" step="1" placeholder="เพรช (ใส่ 0 = ไม่มี)">
+        <select id="ofSkin"><option value="">ไม่มีสกิน</option></select>
+        <select id="ofCard"><option value="">ไม่มีการ์ด</option></select>
+        <button id="ofPost" class="btn-s">ลงข้อเสนอ</button>
       </div>
-      <div class="offer">
-        <div class="timer">⏱ <span class="cd-day"></span></div>
-        <h3>ร่างประจำวัน</h3>
-        <div class="items">
-          <div class="item"><i>💗</i>โทเคนเกิดใหม่ 5 โทเคน</div>
-          <div class="item"><i>🎟️</i>ตั๋วราฟต์ 35 ใบ</div>
-        </div>
-        <button class="price" data-toast="ระบบชำระเงินยังไม่เปิดใช้งาน">฿649.00</button>
-      </div>
+      <div id="offerList" class="offerlist"></div>
+      <div class="empty hidden" id="offerEmpty">ตอนนี้ยังไม่มีข้อเสนอ</div>
     </div>
     <div class="offers hidden" id="cardSale"></div>
     <div class="offers hidden" id="skinGacha">
@@ -2054,7 +2055,7 @@ function startSocial(){
   const me = myUid(); if(!me) return;
   fbDb.ref('matchOf/'+me).remove();
   fbDb.ref('queue/'+me).remove();
-  watchWallet(); watchMail(); watchAvatar(me); watchNews(); watchReports();
+  watchWallet(); watchMail(); watchAvatar(me); watchNews(); watchReports(); watchOffers();
   const presRef = fbDb.ref('presence/'+me);
   fbDb.ref('.info/connected').on('value', snap=>{
     if(snap.val()!==true) return;
@@ -2850,6 +2851,82 @@ function buyCard(ci){
     })
     .catch(e=>alert('ซื้อไม่สำเร็จ: '+(e.code||e.message)));
 }
+/* ---------- ข้อเสนอ (Admin ลงเอง มีเวลาถอยหลัง ครบเวลาแล้วหายจากร้านจนกว่าจะลงใหม่) ---------- */
+const OFFER_DAY_MS = 86400000;
+let offersMap = {}, offerNextEnd = Infinity;
+function offerSkinName(sk){
+  if(!sk) return '';
+  const x = (SKINS[sk.ci]||[]).find(v=>v.id===sk.id);
+  return x ? x.name : sk.id;
+}
+function watchOffers(){
+  if(!fbDb) return;
+  const sk = $('ofSkin'), cd = $('ofCard');
+  if(sk && sk.options.length < 2){
+    Object.keys(SKINS).forEach(k=>{ const ci=+k; (SKINS[k]||[]).forEach(x=>sk.add(new Option(x.name+' ('+CARDS[ci].n+')', ci+'|'+x.id))); });
+  }
+  if(cd && cd.options.length < 2){ CARDS.forEach((c,i)=>cd.add(new Option(c.n, String(i)))); }
+  fbDb.ref('offers').on('value', s=>{ offersMap = s.val() || {}; renderOffers(); }, err=>console.error('offers read error', err));
+}
+function renderOffers(){
+  const admin = isAdmin();
+  const now = serverNow();
+  $('offerAdmin').classList.toggle('hidden', !admin);
+  const active = Object.entries(offersMap).filter(([,o])=>o && o.end > now).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
+  offerNextEnd = active.reduce((m,[,o])=>Math.min(m,o.end), Infinity);
+  $('offerList').innerHTML = active.map(([id,o])=>{
+    const it = o.items || {};
+    const lines = [];
+    if(it.gold) lines.push(`<div class="item"><i>🥇</i>ทอง ${(+it.gold).toLocaleString()}</div>`);
+    if(it.dia) lines.push(`<div class="item"><i>💎</i>เพรช ${(+it.dia).toLocaleString()}</div>`);
+    if(it.skin) lines.push(`<div class="item"><i>🎨</i>สกิน: ${esc(offerSkinName(it.skin))}</div>`);
+    if(it.card!=null && CARDS[it.card]) lines.push(`<div class="item"><i>🃏</i>การ์ด: ${esc(CARDS[it.card].n)}</div>`);
+    return `<div class="offer">
+      <div class="timer">⏱ <span class="cd" data-end="${o.end}"></span></div>
+      <h3>${esc(o.title||'')}</h3>
+      <div class="items">${lines.join('')}</div>
+      <button class="price" data-toast="ระบบชำระเงินยังไม่เปิดใช้งาน">฿${(+o.price||0).toLocaleString()}</button>
+      ${admin ? `<button class="btn-s red" data-odel="${id}">ลบข้อเสนอ</button>` : ''}
+    </div>`;
+  }).join('');
+  $('offerEmpty').classList.toggle('hidden', active.length > 0);
+  $('offerList').querySelectorAll('[data-odel]').forEach(b=>b.onclick=()=>{
+    if(!isAdmin()) return;
+    if(confirm('ลบข้อเสนอนี้?')) fbDb.ref('offers/'+b.dataset.odel).remove().catch(e=>toast('ลบไม่ได้: '+(e.code||e.message)));
+  });
+  tickClock();
+}
+// ครบเวลาแล้วให้เอาออกจากร้านเอง
+setInterval(()=>{ if(offerNextEnd !== Infinity && serverNow() >= offerNextEnd) renderOffers(); }, 1000);
+$('ofPost').addEventListener('click', ()=>{
+  if(!isAdmin()){ toast('เฉพาะ Admin'); return; }
+  const title = $('ofTitle').value.trim();
+  const priceRaw = $('ofPrice').value, daysRaw = $('ofDays').value;
+  const price = Number(priceRaw), days = Math.floor(Number(daysRaw));
+  const gold = Math.floor(Number($('ofGold').value) || 0), dia = Math.floor(Number($('ofDia').value) || 0);
+  const skV = $('ofSkin').value, cdV = $('ofCard').value;
+  if(!title){ toast('ใส่ชื่อข้อเสนอก่อน'); return; }
+  if(priceRaw === '' || !(price >= 0)){ toast('ใส่ราคาให้ถูกต้อง'); return; }
+  if(!(days >= 1 && days <= 365)){ toast('จำนวนวันต้องอยู่ระหว่าง 1 ถึง 365'); return; }
+  if(gold < 0 || dia < 0){ toast('ทองและเพรชต้องไม่ติดลบ'); return; }
+  if(!gold && !dia && !skV && cdV === ''){ toast('ใส่อย่างน้อยหนึ่งรายการ'); return; }
+  const items = {};
+  if(gold) items.gold = gold;
+  if(dia) items.dia = dia;
+  if(skV){ const [ci, id] = skV.split('|'); items.skin = {ci: +ci, id}; }
+  if(cdV !== '') items.card = +cdV;
+  const data = { title, price, end: serverNow() + days*OFFER_DAY_MS, t: SV(), items };
+  const btn = $('ofPost'); btn.disabled = true;
+  fbDb.ref('offers').push(data)
+    .then(()=>{
+      ['ofTitle','ofPrice','ofDays','ofGold','ofDia'].forEach(id=>$(id).value='');
+      $('ofSkin').value=''; $('ofCard').value='';
+      toast('ลงข้อเสนอแล้ว');
+    })
+    .catch(e=>toast('ลงไม่ได้: '+(e.code||e.message)))
+    .then(()=>{ btn.disabled = false; });
+});
+
 function setStab(which){
   $('tabOffers').classList.toggle('on', which==='offers');
   $('tabSkins').classList.toggle('on', which==='skins');
