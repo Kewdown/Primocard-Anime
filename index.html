@@ -2899,12 +2899,12 @@ function renderOffers(){
     const lines = [];
     if(it.gold) lines.push(`<div class="item"><i class="ic ic-gold"></i>ทอง ${(+it.gold).toLocaleString()}</div>`);
     if(it.dia) lines.push(`<div class="item"><i class="ic ic-dia"></i>เพรช ${(+it.dia).toLocaleString()}</div>`);
-    if(it.skin) lines.push(`<div class="item"><i>🎨</i>สกิน: ${esc(offerSkinName(it.skin))}</div>`);
+    if(it.skin) lines.push(`<div class="item">สกิน: ${esc(offerSkinName(it.skin))}</div>`);
     const cardArt = (it.card!=null && CARDS[it.card]) ? `<div class="offer-card-art">${CARDS[it.card].base}</div>` : '';
-    if(it.card!=null && CARDS[it.card]) lines.push(`<div class="item"><i>🃏</i>การ์ด: ${esc(CARDS[it.card].n)}</div>`);
+    if(it.card!=null && CARDS[it.card]) lines.push(`<div class="item">การ์ด: ${esc(CARDS[it.card].n)}</div>`);
     return `<div class="offer">
       ${cardArt}
-      <div class="timer">⏱ <span class="cd" data-end="${o.end}"></span></div>
+      <div class="timer"><span class="cd" data-end="${o.end}"></span></div>
       <h3>${esc(o.title||'')}</h3>
       <div class="items">${lines.join('')}</div>
       <button class="price" data-toast="ระบบชำระเงินยังไม่เปิดใช้งาน">฿${(+o.price||0).toLocaleString()}</button>
@@ -2988,7 +2988,7 @@ function renderSkinGacha(){
   }
   btn.disabled = gachaBusy;
   if(gachaResult){
-    title.textContent = '🎉 ได้รับ ' + gachaResult.name;
+    title.textContent = 'ได้รับ ' + gachaResult.name;
     art.innerHTML = gachaResult.e;
     meta.textContent = 'สกินของ ' + CARDS[gachaResult.ci].n;
     return;
