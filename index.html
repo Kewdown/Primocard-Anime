@@ -693,6 +693,10 @@ body.dragging .zone.me{background:rgba(125,255,106,.1);border:2px dashed var(--g
 #game .ldesc{font-size:30px;line-height:1.3}
 #game .handWrap{padding:14px 14px 16px;border-width:4px;border-radius:24px;margin-top:14px}
 #game .handWrap .hand{height:420px;gap:14px;padding:12px 4px 0}
+#game .handWrap .hand{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;scrollbar-width:none}
+#game .handWrap .hand::-webkit-scrollbar{display:none}
+#game .handWrap .hand>*{flex:0 0 auto}
+#game .handWrap .hand::after{content:'';flex:0 0 12px}
 #game .handWrap .hcard{width:240px;height:336px;border-width:6px;border-radius:30px}
 #game .handWrap .hcard .emo{font-size:110px}
 #game .handWrap .hcard .nm{font-size:40px}
@@ -1253,7 +1257,7 @@ function artOf(ci){
 CARDS.forEach(c=>{ c.base = c.e; });
 function applySkins(){ CARDS.forEach((c,i)=>{ c.e = artOf(i); }); }
 applySkins();
-const DECK_SIZE = 12, DECK_MIN = 12, OWNED = new Set([0,1,2,3,4,5,6,7,8,9,10,11]), MAX_TURN = 6, LANE_CAP = 4, HAND_CAP = 6, MAX_DECKS = 6;
+const DECK_SIZE = 12, DECK_MIN = 12, OWNED = new Set([0,1,2,3,4,5,6,7,8,9,10,11]), MAX_TURN = 6, LANE_CAP = 4, HAND_CAP = 7, MAX_DECKS = 6;
 let decks = [{name:'เด็คทดสอบ', cards:[0,1,2,3,4,5,6,7,8,9,10,11]}, {name:'สำรับใหม่', cards:[]}];
 // สำรับเก็บในฐานข้อมูลของบัญชี (decks/{uid}) จึงใช้ได้แม้เปลี่ยนเครื่อง
 let decksLoaded = false, lastDeckJson = '';
